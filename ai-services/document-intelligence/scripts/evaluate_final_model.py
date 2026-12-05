@@ -7,6 +7,9 @@ from traditional_ml.model_trainer import TraditionalMLTrainer
 from traditional_ml.model_evaluator import ModelEvaluator
 from traditional_ml.tfidf_vectorizer import TfidfFeatureExtractor
 
+import joblib
+from pathlib import Path
+
 def main():
     loader = BBCDatasetLoader()
     dataset = loader.load_dataset()
@@ -55,6 +58,38 @@ def main():
     trainer.fit(X_train_val, y_train_val)
 
     print("\nFinal model training completed.")
+
+    project_root = Path(__file__).resolve().parents[1]
+
+    artifact_dir = project_root / "artifacts" / "traditional_ml"
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+
+    artifact_path = artifact_dir / "bbc_news_classifier.joblib"
+
+    model_artifacts = {
+        "model": trainer,
+        "feature_extractor": feature_extractor,
+        "label_encoder": label_encoder,
+        "metadata": {
+            "model_type": "linear_svm",
+            "C": 2.0,
+            "ngram_range": (1, 2),
+            "min_df": 3,
+            "max_features": None,
+            "training_samples": X_train_val.shape[0],
+            "feature_count": feature_extractor.vocabulary_size,
+            "classes": target_names
+        }
+    }
+
+    joblib.dump(model_artifacts, artifact_path)
+
+    if not artifact_path.exists():
+        raise RuntimeError("Model artifact saving failed.")
+
+    print("\nModel artifacts saved successfully.")
+    print("Artifact path:", artifact_path)
+
 
     predictions = trainer.predict(X_test)
 
