@@ -1,10 +1,16 @@
 
 import argparse
-import joblib
 from pathlib import Path
+
+from traditional_ml.model_persistance import ModelPersistence
 
 
 def load_model():
+    """
+    Load trained model, TF-IDF feature extractor,
+    and label encoder from saved artifacts.
+    """
+
     project_root = Path(__file__).resolve().parents[1]
 
     artifact_path = (
@@ -14,13 +20,7 @@ def load_model():
         / "bbc_news_classifier.joblib"
     )
 
-    if not artifact_path.exists():
-        raise FileNotFoundError(
-            f"Model artifact not found: {artifact_path}. "
-            "Run evaluate_final_model.py first."
-        )
-
-    artifacts = joblib.load(artifact_path)
+    artifacts = ModelPersistence.load(artifact_path)
 
     return (
         artifacts["model"],
@@ -30,10 +30,14 @@ def load_model():
 
 
 def predict_document(text: str) -> str:
+    """
+    Predict the category of a given document.
+    """
 
     if not text or not text.strip():
         raise ValueError("Document text cannot be empty.")
 
+    # Load trained components
     trainer, feature_extractor, label_encoder = load_model()
 
     # Convert document into TF-IDF features
@@ -51,7 +55,6 @@ def predict_document(text: str) -> str:
 
 
 def main():
-
     parser = argparse.ArgumentParser(
         description="BBC News document classification"
     )

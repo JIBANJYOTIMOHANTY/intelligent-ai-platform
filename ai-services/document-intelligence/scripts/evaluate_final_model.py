@@ -1,4 +1,5 @@
 import pandas as pd
+from pathlib import Path
 
 from data.dataset_loader import BBCDatasetLoader
 from data.label_encoder import CategoryLabelEncoder
@@ -6,35 +7,44 @@ from data.label_encoder import CategoryLabelEncoder
 from traditional_ml.model_trainer import TraditionalMLTrainer
 from traditional_ml.model_evaluator import ModelEvaluator
 from traditional_ml.tfidf_vectorizer import TfidfFeatureExtractor
+from traditional_ml.model_persistance import ModelPersistence
 
-import joblib
-from pathlib import Path
 
 def main():
+    # 1. Load dataset
     loader = BBCDatasetLoader()
     dataset = loader.load_dataset()
 
-    train_df, val_df, test_df = loader.split_dataset(dataset, random_state=42)
+    train_df, val_df, test_df = loader.split_dataset(
+        dataset,
+        random_state=42
+    )
 
-    train_val_df = pd.concat([train_df, val_df], ignore_index=True)
+    # 2. Combine training and validation datasets
+    train_val_df = pd.concat(
+        [train_df, val_df],
+        ignore_index=True
+    )
 
-    X_train_val_text = train_val_df['text'].tolist()
-    X_test_text = test_df['text'].tolist()
+    X_train_val_text = train_val_df["text"].tolist()
+    X_test_text = test_df["text"].tolist()
 
-    y_train_val_labels = train_val_df['category'].tolist()
-    y_test_labels = test_df['category'].tolist()
+    y_train_val_labels = train_val_df["category"].tolist()
+    y_test_labels = test_df["category"].tolist()
 
     print("Training + validation samples:", len(X_train_val_text))
     print("Test samples:", len(X_test_text))
 
+    # 3. Encode labels
     label_encoder = CategoryLabelEncoder()
-    
+
     y_train_val = label_encoder.fit_transform(y_train_val_labels)
     y_test = label_encoder.transform(y_test_labels)
 
     labels = list(range(len(label_encoder.classes_)))
     target_names = list(label_encoder.classes_)
 
+    # 4. Extract TF-IDF features
     feature_extractor = TfidfFeatureExtractor(
         ngram_range=(1, 2),
         min_df=3
@@ -48,6 +58,7 @@ def main():
     print("Testing feature shape:", X_test.shape)
     print("Vocabulary size:", feature_extractor.vocabulary_size)
 
+    # 5. Train final Linear SVM model
     trainer = TraditionalMLTrainer(
         model_type="linear_svm",
         random_state=42,
@@ -59,12 +70,15 @@ def main():
 
     print("\nFinal model training completed.")
 
+    # 6. Prepare model artifacts
     project_root = Path(__file__).resolve().parents[1]
 
-    artifact_dir = project_root / "artifacts" / "traditional_ml"
-    artifact_dir.mkdir(parents=True, exist_ok=True)
-
-    artifact_path = artifact_dir / "bbc_news_classifier.joblib"
+    artifact_path = (
+        project_root
+        / "artifacts"
+        / "traditional_ml"
+        / "bbc_news_classifier.joblib"
+    )
 
     model_artifacts = {
         "model": trainer,
@@ -82,18 +96,21 @@ def main():
         }
     }
 
-    joblib.dump(model_artifacts, artifact_path)
-
-    if not artifact_path.exists():
-        raise RuntimeError("Model artifact saving failed.")
+    # 7. Save model artifacts
+    saved_path = ModelPersistence.save(
+        model_artifacts,
+        artifact_path
+    )
 
     print("\nModel artifacts saved successfully.")
-    print("Artifact path:", artifact_path)
+    print("Artifact path:", saved_path)
 
-
+    # 8. Generate predictions
     predictions = trainer.predict(X_test)
 
+    # 9. Evaluate final model
     evaluator = ModelEvaluator()
+
     metrics = evaluator.evaluate(
         y_test,
         predictions,
@@ -124,6 +141,7 @@ def main():
 
     print("\nConfusion Matrix:")
     print(metrics["confusion_matrix"])
+
 
 if __name__ == "__main__":
     main()
