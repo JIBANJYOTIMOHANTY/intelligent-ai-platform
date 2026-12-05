@@ -1,0 +1,97 @@
+from data.dataset_loader import BBCDatasetLoader
+from data.label_encoder import CategoryLabelEncoder
+
+from traditional_ml.tfidf_vectorizer import TfidfFeatureExtractor
+from traditional_ml.model_trainer import TraditionalMLTrainer
+from traditional_ml.model_evaluator import ModelEvaluator
+
+def main():
+    loader = BBCDatasetLoader()
+    dataset = loader.load_dataset()
+
+    train_df, val_df, test_df = loader.split_dataset(
+        dataset,
+        random_state=42
+    )
+
+    X_train_text = train_df['text'].tolist()
+    X_val_text = val_df['text'].tolist()
+
+    y_train_labels = train_df['category'].tolist()
+    y_val_labels = val_df['category'].tolist()
+
+    label_encoder = CategoryLabelEncoder()
+
+    y_train = label_encoder.fit_transform(y_train_labels)
+    y_val = label_encoder.transform(y_val_labels)
+
+    labels = list(range(len(label_encoder.classes_)))
+    target_names = list(label_encoder.classes_)
+
+    feature_extractor = TfidfFeatureExtractor(
+        ngram_range=(1,2)
+    )
+
+    X_train = feature_extractor.fit_transform(X_train_text)
+    X_val = feature_extractor.transform(X_val_text)
+
+    print("Training feature shape:", X_train.shape)
+    print("Validation feature shape:", X_val.shape)
+
+    c_values = [0.1, 0.5, 1.0, 2.0, 5.0, 10.0]
+
+    evaluator = ModelEvaluator()
+    results = []
+
+    for c_value in c_values:
+        print(f"\nExperiment: C={c_value}")
+        print("-" * 40)
+
+        trainer = TraditionalMLTrainer(
+            model_type = "linear_svm",
+            random_state=42,
+            max_iter=1000,
+            C=c_value
+        )
+
+        trainer.fit(X_train, y_train)
+        predictions = trainer.predict(X_val)
+
+        metrics = evaluator.evaluate(
+            y_val,
+            predictions,
+            labels,
+            target_names
+        )
+
+        result = {
+            "C" : c_value,
+            "accuracy" : metrics['accuracy'],
+            "macro_f1" : metrics['f1_macro'],
+            "weighted_f1" : metrics['f1_weighted']
+        }
+
+        results.append(result)
+
+        print(f"Accuracy: {result['accuracy']:.4f}")
+        print(f"Macro F1: {result['macro_f1']:.4f}")
+        print(f"Weighted F1: {result['weighted_f1']:.4f}")
+    
+    best_result = max(results, key = lambda x : x["macro_f1"])
+
+    print("\n" + "=" * 50)
+    print("SVM HYPERPARAMETER TUNING RESULTS")
+    print("=" * 50)
+
+    for result in results:
+        print(
+            f"C={result['C']:<5} "
+            f"Accuracy={result['accuracy']:.4f} "
+            f"Macro F1={result['macro_f1']:.4f}"
+        )
+
+    print("\nBest configuration:")
+    print(best_result)
+
+if __name__ == "__main__":
+    main()
