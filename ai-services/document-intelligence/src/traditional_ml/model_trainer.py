@@ -22,7 +22,7 @@ class TraditionalMLTrainer:
         "linear_svm"
     }
 
-    def __init__(self, model_type : ModelType = "logistic_regression", random_state: int = 32, max_iter : int = 1000) -> None:
+    def __init__(self, model_type : ModelType = "logistic_regression", random_state: int = 32, max_iter : int = 1000, C : float = 1.0) -> None:
         if model_type not in self.SUPPORTED_MODELS:
             raise ValueError(
                 f"Unsupported model type: {model_type}. "
@@ -32,9 +32,13 @@ class TraditionalMLTrainer:
         if max_iter <= 0:
             raise ValueError("max_iter must be greater than zero.")
 
+        if C <= 0:
+            raise ValueError("C must be greater than zero.")
+
         self.model_type = model_type
         self.random_state = random_state
         self.max_iter = max_iter
+        self.C = C
 
         self.model = self._create_model()
         self.is_fitted = False
@@ -49,12 +53,14 @@ class TraditionalMLTrainer:
 
         if self.model_type == 'logistic_regression':
             return LogisticRegression(
+                C=self.C,
                 max_iter=self.max_iter,
                 random_state=self.random_state
             )
 
         if self.model_type == "linear_svm":
             return LinearSVC(
+                C=self.C,
                 max_iter=self.max_iter,
                 random_state=self.random_state
             )

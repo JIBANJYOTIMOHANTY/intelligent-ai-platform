@@ -164,3 +164,28 @@ class TestTraditionalMLTrainer:
 
         with pytest.raises(ValueError):
             trainer.predict(csr_matrix((0, features.shape[1])))
+
+    def test_invalid_C(self):
+        with pytest.raises(ValueError):
+            TraditionalMLTrainer(C=0)
+    
+        with pytest.raises(ValueError):
+            TraditionalMLTrainer(C=-1)
+    
+    
+    def test_linear_svm_C_parameter(self):
+        trainer = TraditionalMLTrainer(
+            model_type="linear_svm",
+            C=0.5
+        )
+    
+        assert trainer.model.C == 0.5
+    
+    
+    def test_logistic_regression_C_parameter(self):
+        trainer = TraditionalMLTrainer(
+            model_type="logistic_regression",
+            C=2.0
+        )
+    
+        assert trainer.model.C == 2.0
