@@ -1,9 +1,31 @@
+from api.services.prediction_service import PredictionService
+from contextlib import asynccontextmanager
 from fastapi import FastAPI
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Manage application startup and shutdown.
+    """
+
+    # Application startup
+    prediction_service = PredictionService()
+    prediction_service.load_model()
+
+    app.state.prediction_service = prediction_service
+
+    print("Document Intelligence API started successfully.")
+
+    yield
+
+    # Application shutdown
+    print("Document Intelligence API shutting down.")
 
 app = FastAPI(
     title="Document Intelligence API",
     description="AI-powered document classification service",
-    version="1.0.0"
+    version="1.0.0",
+    lifespan=lifespan
 )
 
 @app.get("/")
