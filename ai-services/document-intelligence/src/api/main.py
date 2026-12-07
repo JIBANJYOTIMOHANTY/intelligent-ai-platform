@@ -1,7 +1,9 @@
 from api.services.prediction_service import PredictionService
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
-
+ 
+from api.routes.prediction import router as prediction_router
+ 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
@@ -27,6 +29,8 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan
 )
+
+app.include_router(prediction_router)
 
 @app.get("/")
 def root():
