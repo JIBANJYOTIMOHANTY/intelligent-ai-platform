@@ -1,6 +1,9 @@
+import logging
 from fastapi import APIRouter, HTTPException, Request
 
 from api.schemas.prediction import PredictionRequest, PredictionResponse
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/v1",
@@ -14,6 +17,12 @@ def predict_document(payload: PredictionRequest, request: Request):
     """
 
     prediction_service = request.app.state.prediction_service
+
+    if not prediction_service.is_loaded:
+        raise HTTPException(
+            status_code=503,
+            detail="Prediction Model is not available."
+        )
 
     try:
         category = prediction_service.predict(payload.text)
@@ -30,3 +39,7 @@ def predict_document(payload: PredictionRequest, request: Request):
             status_code=503,
             detail=str(exc)
         ) from exc
+
+    except Exception:
+        logger.exception("Unexpected error occurred during prediction")
+        raise HTTPException(status_code=500, detail="Internal Server Error") from None
