@@ -1,7 +1,7 @@
 import pytest
 
 from fastapi.testclient import TestClient
-
+from unittest.mock import patch
 from api.main import app
 
 
@@ -95,4 +95,49 @@ def test_readiness_endpoint(client):
     assert response.json() == {
         "status": "ready",
         "model_loaded": True
+    }
+
+
+def test_prediction_service_unexpected_error(client):
+
+    service = app.state.prediction_service
+
+    with patch.object(
+        service,
+        "predict",
+        side_effect=Exception("Simulated internal failure")
+    ):
+        response = client.post(
+            "/api/v1/predict",
+            json={
+                "text": "Artificial intelligence is transforming technology."
+            }
+        )
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "detail": "Internal prediction error."
+    }
+
+def test_prediction_service_not_loaded(client):
+
+    service = app.state.prediction_service
+    original_state = service.is_loaded
+
+    try:
+        service.is_loaded = False
+
+        response = client.post(
+            "/api/v1/predict",
+            json={
+                "text": "Artificial intelligence is transforming technology."
+            }
+        )
+
+    finally:
+        service.is_loaded = original_state
+
+    assert response.status_code == 503
+    assert response.json() == {
+        "detail": "Prediction model is not available."
     }

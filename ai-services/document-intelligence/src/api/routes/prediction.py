@@ -21,7 +21,7 @@ def predict_document(payload: PredictionRequest, request: Request):
     if not prediction_service.is_loaded:
         raise HTTPException(
             status_code=503,
-            detail="Prediction Model is not available."
+            detail="Prediction model is not available."
         )
 
     try:
@@ -42,4 +42,7 @@ def predict_document(payload: PredictionRequest, request: Request):
 
     except Exception:
         logger.exception("Unexpected error occurred during prediction")
-        raise HTTPException(status_code=500, detail="Internal Server Error") from None
+        raise HTTPException(
+            status_code=500, 
+            detail="Internal prediction error."
+        ) from None
