@@ -73,3 +73,26 @@ def test_predict_endpoint_with_whitespace(client):
     )
 
     assert response.status_code == 422
+
+
+def test_health_endpoint(client):
+
+    response = client.get("/health")
+
+    assert response.status_code == 200
+
+    assert response.json() == {
+        "status": "healthy"
+    }
+
+
+def test_readiness_endpoint(client):
+
+    response = client.get("/ready")
+
+    assert response.status_code == 200
+
+    assert response.json() == {
+        "status": "ready",
+        "model_loaded": True
+    }

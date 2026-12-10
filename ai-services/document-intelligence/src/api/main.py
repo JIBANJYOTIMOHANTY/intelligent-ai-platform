@@ -1,6 +1,6 @@
 from api.services.prediction_service import PredictionService
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
  
 from api.routes.prediction import router as prediction_router
  
@@ -37,4 +37,37 @@ def root():
     return {
         "message": "Document Intelligence API is running",
         "status": "healthy"
+    }
+
+@app.get("/health")
+def health_check():
+    """
+    Check whether the API process is running.
+    """
+
+    return {
+        "status": "healthy"
+    }
+
+@app.get("/ready")
+def readiness_check(request: Request):
+    """
+    Check whether the prediction model is loaded.
+    """
+
+    prediction_service = getattr(
+        request.app.state,
+        "prediction_service",
+        None
+    )
+
+    if prediction_service is None or not prediction_service.is_loaded:
+        raise HTTPException(
+            status_code=503,
+            detail="Prediction Model is not loaded."
+        )
+
+    return {
+        "status": "ready",
+        "model_loaded": True
     }
