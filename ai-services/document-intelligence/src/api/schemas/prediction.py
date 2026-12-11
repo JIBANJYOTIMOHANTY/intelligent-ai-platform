@@ -4,6 +4,7 @@ class PredictionRequest(BaseModel):
     text: str = Field(
         ...,
         min_length=1,
+        max_length=50_000,
         description="Document text to classify"
     )
 

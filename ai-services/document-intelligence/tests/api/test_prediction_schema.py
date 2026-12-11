@@ -49,3 +49,14 @@ def test_prediction_response():
     )
 
     assert response.predicted_category == "tech"
+
+
+def test_prediction_request_accepts_maximum_length():
+    payload = PredictionRequest(text="a" * 50_000)
+
+    assert len(payload.text) == 50_000
+
+
+def test_prediction_request_rejects_text_over_maximum_length():
+    with pytest.raises(ValidationError):
+        PredictionRequest(text="a" * 50_001)
