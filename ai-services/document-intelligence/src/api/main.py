@@ -5,6 +5,12 @@ from fastapi import FastAPI, HTTPException, Request
 from api.services.prediction_service import PredictionService
 from api.core.config import settings 
 from api.routes.prediction import router as prediction_router
+from api.core.logging_config import configure_logging
+import logging
+ 
+
+configure_logging()
+logger = logging.getLogger(__name__)
  
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -18,12 +24,12 @@ async def lifespan(app: FastAPI):
 
     app.state.prediction_service = prediction_service
 
-    print("Document Intelligence API started successfully.")
+    logger.info("Document Intelligence API started successfully.")
 
     yield
 
     # Application shutdown
-    print("Document Intelligence API shutting down.")
+    logger.info("Document Intelligence API shutting down.")
 
 app = FastAPI(
     title=settings.app_name,
