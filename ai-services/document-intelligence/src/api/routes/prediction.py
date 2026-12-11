@@ -1,7 +1,7 @@
 import logging
 from fastapi import APIRouter, HTTPException, Request
 
-from api.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest, BatchPredictionResponse
+from api.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest, BatchPredictionResponse, ModelInfoResponse
 
 logger = logging.getLogger(__name__)
 
@@ -57,7 +57,7 @@ def predict_batch(payload: BatchPredictionRequest, request: Request):
             status_code=503,
             detail="Prediction model is not available."
         )
-        
+
     try:
         categories = prediction_service.predict_batch(payload.texts)
         return BatchPredictionResponse(
@@ -79,3 +79,17 @@ def predict_batch(payload: BatchPredictionRequest, request: Request):
             status_code=500,
             detail="Internal prediction error."
         ) from None
+
+@router.get("/model/info", response_model=ModelInfoResponse)
+def get_model_info(request: Request):
+    
+    prediction_service = request.app.state.prediction_service
+
+    try:
+        return prediction_service.get_model_info()
+
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc)
+        ) from exc

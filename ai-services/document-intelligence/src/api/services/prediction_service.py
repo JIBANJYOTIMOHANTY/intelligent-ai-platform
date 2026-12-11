@@ -82,3 +82,19 @@ class PredictionService:
         categories = self.label_encoder.inverse_transform(predictions.tolist())
 
         return list(categories)
+
+    def get_model_info(self) -> dict:
+        """
+        Return metadata about the loaded prediction model.
+        """
+
+        if not self.is_loaded:
+            raise RuntimeError("Model has not been loaded.")
+
+        return {
+            "model_name": type(self.model.model).__name__,
+            "model_type": self.model.model_type,
+            "feature_extractor": type(self.feature_extractor).__name__,
+            "categories": list(self.label_encoder.classes_),
+            "is_loaded": self.is_loaded
+        }

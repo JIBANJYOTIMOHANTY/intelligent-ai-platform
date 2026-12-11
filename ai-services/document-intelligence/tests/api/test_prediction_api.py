@@ -199,7 +199,7 @@ def test_batch_prediction_whitespace_document(client):
     )
 
     assert response.status_code == 422
-    
+
 def test_batch_prediction_document_exceeds_maximum_length(client):
     response = client.post(
         "/api/v1/predict/batch",
@@ -207,3 +207,41 @@ def test_batch_prediction_document_exceeds_maximum_length(client):
     )
 
     assert response.status_code == 422
+
+
+def test_model_info_success(client):
+    response = client.get("/api/v1/model/info")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["model_name"] == "LinearSVC"
+    assert data["model_type"] == "linear_svm"
+    assert data["feature_extractor"] == "TfidfFeatureExtractor"
+
+    assert data["categories"] == [
+        "business",
+        "entertainment",
+        "politics",
+        "sport",
+        "tech"
+    ]
+
+    assert data["is_loaded"] is True
+
+
+def test_model_info_model_not_loaded(client):
+    service = app.state.prediction_service
+    original_status = service.is_loaded
+
+    try:
+        service.is_loaded = False
+
+        response = client.get("/api/v1/model/info")
+
+        assert response.status_code == 503
+        assert response.json()["detail"] == "Model has not been loaded."
+
+    finally:
+        service.is_loaded = original_status

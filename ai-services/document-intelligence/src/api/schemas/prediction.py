@@ -49,3 +49,10 @@ class BatchPredictionRequest(BaseModel):
 
 class BatchPredictionResponse(BaseModel):
     predictions: list["PredictionResponse"]
+
+class ModelInfoResponse(BaseModel):
+    model_name: str
+    model_type: str
+    feature_extractor: str
+    categories: list[str]
+    is_loaded: bool
