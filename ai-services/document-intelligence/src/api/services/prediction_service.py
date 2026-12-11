@@ -1,8 +1,5 @@
-
-from pathlib import Path
-
 from traditional_ml.model_persistance import ModelPersistence
-
+from api.core.config import settings
 
 class PredictionService:
     """
@@ -21,16 +18,7 @@ class PredictionService:
         Load trained model artifacts from disk.
         """
 
-        project_root = Path(__file__).resolve().parents[3]
-
-        artifact_path = (
-            project_root
-            / "artifacts"
-            / "traditional_ml"
-            / "bbc_news_classifier.joblib"
-        )
-
-        artifacts = ModelPersistence.load(artifact_path)
+        artifacts = ModelPersistence.load(settings.model_artifact_path)
 
         self.model = artifacts["model"]
         self.feature_extractor = artifacts["feature_extractor"]
