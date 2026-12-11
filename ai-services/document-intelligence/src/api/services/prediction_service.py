@@ -1,5 +1,9 @@
+import logging
+
 from traditional_ml.model_persistance import ModelPersistence
 from api.core.config import settings
+
+logger = logging.getLogger(__name__)
 
 class PredictionService:
     """
@@ -26,7 +30,7 @@ class PredictionService:
 
         self.is_loaded = True
 
-        print("Prediction model loaded successfully.")
+        logger.info("Prediction model loaded successfully.")
 
     def predict(self, text: str) -> str:
         """
