@@ -40,3 +40,6 @@ torch
 
 # Test
 pytest
+
+# environment variables
+pydantic-settings
