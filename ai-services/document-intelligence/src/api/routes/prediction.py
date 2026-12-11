@@ -1,7 +1,7 @@
 import logging
 from fastapi import APIRouter, HTTPException, Request
 
-from api.schemas.prediction import PredictionRequest, PredictionResponse
+from api.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest, BatchPredictionResponse
 
 logger = logging.getLogger(__name__)
 
@@ -44,5 +44,38 @@ def predict_document(payload: PredictionRequest, request: Request):
         logger.exception("Unexpected error occurred during prediction")
         raise HTTPException(
             status_code=500, 
+            detail="Internal prediction error."
+        ) from None
+
+@router.post("/predict/batch", response_model=BatchPredictionResponse)
+def predict_batch(payload: BatchPredictionRequest, request: Request):
+    
+    prediction_service = request.app.state.prediction_service
+    
+    if not prediction_service.is_loaded:
+        raise HTTPException(
+            status_code=503,
+            detail="Prediction model is not available."
+        )
+        
+    try:
+        categories = prediction_service.predict_batch(payload.texts)
+        return BatchPredictionResponse(
+            predictions=[
+                PredictionResponse(predicted_category=category)
+                for category in categories
+            ]
+        )
+        
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+        
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        
+    except Exception:
+        logger.exception("Unexpected error occurred during batch prediction")
+        raise HTTPException(
+            status_code=500,
             detail="Internal prediction error."
         ) from None

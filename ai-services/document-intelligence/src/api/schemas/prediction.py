@@ -21,3 +21,31 @@ class PredictionResponse(BaseModel):
         ...,
         description="Predicted Document Category"
     )
+
+class BatchPredictionRequest(BaseModel):
+    texts: list[str] = Field(
+        ...,
+        min_length=1,
+        max_length=20,
+        description="List of documents to classify (maximum 20)."
+    )
+
+    @field_validator("texts")
+    @classmethod
+    def validate_texts(cls, values: list[str]) -> list[str]:
+        cleaned_values = []
+
+        for value in values:
+            if not value.strip():
+                raise ValueError("Documents cannot contain only whitespace.")
+
+            if len(value) > 50_000:
+                raise ValueError(
+                    "Each document must not exceed 50,000 characters."
+                )
+            cleaned_values.append(value.strip())
+
+        return cleaned_values
+
+class BatchPredictionResponse(BaseModel):
+    predictions: list["PredictionResponse"]

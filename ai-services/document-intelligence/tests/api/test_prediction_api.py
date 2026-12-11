@@ -141,3 +141,69 @@ def test_prediction_service_not_loaded(client):
     assert response.json() == {
         "detail": "Prediction model is not available."
     }
+
+
+def test_batch_prediction_success(client):
+    payload = {
+        "texts": [
+            "The football team won the championship.",
+            "The company reported increased profits.",
+            "The government announced a new policy."
+        ]
+    }
+
+    response = client.post(
+        "/api/v1/predict/batch",
+        json=payload
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert "predictions" in data
+    assert len(data["predictions"]) == 3
+
+    for prediction in data["predictions"]:
+        assert prediction["predicted_category"] in [
+            "business",
+            "entertainment",
+            "politics",
+            "sport",
+            "tech"
+        ]
+
+
+def test_batch_prediction_empty_list(client):
+    response = client.post(
+        "/api/v1/predict/batch",
+        json={"texts": []}
+    )
+
+    assert response.status_code == 422
+
+
+def test_batch_prediction_more_than_20_documents(client):
+    response = client.post(
+        "/api/v1/predict/batch",
+        json={"texts": ["Sample document"] * 21}
+    )
+
+    assert response.status_code == 422
+
+
+def test_batch_prediction_whitespace_document(client):
+    response = client.post(
+        "/api/v1/predict/batch",
+        json={"texts": ["Valid document", "   "]}
+    )
+
+    assert response.status_code == 422
+    
+def test_batch_prediction_document_exceeds_maximum_length(client):
+    response = client.post(
+        "/api/v1/predict/batch",
+        json={"texts": ["a" * 50_001]}
+    )
+
+    assert response.status_code == 422

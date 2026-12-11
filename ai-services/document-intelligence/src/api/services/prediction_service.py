@@ -60,3 +60,25 @@ class PredictionService:
         )[0]
 
         return category
+
+    def predict_batch(self, texts: list[str]) -> list[str]:
+        """
+        Predict categories for multiple documents.
+        """
+
+        if not self.is_loaded:
+            raise RuntimeError("Model has not been loaded.")
+
+        if not texts:
+            raise ValueError("At least one document is required.")
+
+        if any(not text or not text.strip() for text in texts):
+            raise ValueError("Documents cannot contain only whitespace.")
+
+        features = self.feature_extractor.transform(texts)
+
+        predictions = self.model.predict(features)
+
+        categories = self.label_encoder.inverse_transform(predictions.tolist())
+
+        return list(categories)
