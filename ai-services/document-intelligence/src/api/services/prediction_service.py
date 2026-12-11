@@ -22,15 +22,20 @@ class PredictionService:
         Load trained model artifacts from disk.
         """
 
-        artifacts = ModelPersistence.load(settings.model_artifact_path)
+        try:
+            artifacts = ModelPersistence.load(settings.model_artifact_path)
 
-        self.model = artifacts["model"]
-        self.feature_extractor = artifacts["feature_extractor"]
-        self.label_encoder = artifacts["label_encoder"]
+            self.model = artifacts["model"]
+            self.feature_extractor = artifacts["feature_extractor"]
+            self.label_encoder = artifacts["label_encoder"]
 
-        self.is_loaded = True
+            self.is_loaded = True
 
-        logger.info("Prediction model loaded successfully.")
+            logger.info("Prediction model loaded successfully.")
+            
+        except Exception:
+            logger.exception("Failed to load prediction model.")
+            raise
 
     def predict(self, text: str) -> str:
         """
