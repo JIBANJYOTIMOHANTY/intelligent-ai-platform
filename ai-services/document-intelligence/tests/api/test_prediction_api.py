@@ -4,6 +4,7 @@ from fastapi.testclient import TestClient
 from unittest.mock import patch
 from api.main import app
 
+from api.services.prediction_service import PredictionService
 
 @pytest.fixture(scope="module")
 def client():
@@ -245,3 +246,82 @@ def test_model_info_model_not_loaded(client):
 
     finally:
         service.is_loaded = original_status
+
+@pytest.fixture
+def prediction_service():
+    """
+    Create and load the trained prediction service.
+    """
+    service = PredictionService()
+    service.load_model()
+    return service
+
+
+def test_predict_with_scores_success(prediction_service):
+    """
+    Verify prediction and decision scores for a valid document.
+    """
+
+    text = (
+        "The football team won the championship "
+        "after an exciting final."
+    )
+
+    result = prediction_service.predict_with_scores(text)
+
+    assert result["predicted_category"] == "sport"
+
+    assert set(result["decision_scores"].keys()) == {
+        "business",
+        "entertainment",
+        "politics",
+        "sport",
+        "tech"
+    }
+
+    assert len(result["decision_scores"]) == 5
+
+    assert result["decision_scores"]["sport"] == max(
+        result["decision_scores"].values()
+    )
+
+
+def test_predict_with_scores_empty_text(prediction_service):
+    """
+    Verify that empty text raises ValueError.
+    """
+
+    with pytest.raises(
+        ValueError,
+        match="Document text cannot be empty."
+    ):
+        prediction_service.predict_with_scores("")
+
+
+def test_predict_with_scores_whitespace_text(prediction_service):
+    """
+    Verify that whitespace-only text raises ValueError.
+    """
+
+    with pytest.raises(
+        ValueError,
+        match="Document text cannot be empty."
+    ):
+        prediction_service.predict_with_scores("   ")
+
+
+def test_predict_with_scores_model_not_loaded():
+    """
+    Verify that prediction fails when the model is not loaded.
+    """
+
+    service = PredictionService()
+
+    with pytest.raises(
+        RuntimeError,
+        match="Model has not been loaded."
+    ):
+        service.predict_with_scores(
+            "The football team won the championship."
+        )
+
