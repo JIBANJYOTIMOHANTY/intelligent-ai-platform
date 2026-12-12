@@ -98,3 +98,33 @@ class PredictionService:
             "categories": list(self.label_encoder.classes_),
             "is_loaded": self.is_loaded
         }
+
+    def predict_with_scores(self, text: str) -> dict:
+        """
+        Predict a document category and return decision scores for every category.
+        """
+
+        if not self.is_loaded:
+            raise RuntimeError("Model has not been loaded.")
+
+        if not text or not text.strip():
+            raise ValueError("Document text cannot be empty.")
+
+        features = self.feature_extractor.transform([text])
+
+        prediction = self.model.predict(features)
+        predicted_category = self.label_encoder.inverse_transform(prediction.tolist())[0]
+
+        scores = self.model.model.decision_function(features)[0]
+        class_ids = self.model.model.classes_
+        
+        categories = self.label_encoder.inverse_transform(class_ids)
+        decision_scores = {
+            category: round(float(score), 4)
+            for category, score in zip(categories, scores)
+        }
+
+        return {
+            "predicted_category": predicted_category,
+            "decision_scores": decision_scores
+        }
