@@ -45,6 +45,13 @@ async def unexpected_exception_handler(request: Request, exc: Exception):
         status_code=500,
         content={
             "detail": "Internal server error."
+        },
+        headers={
+            "X-Request-ID": getattr(
+                request.state, 
+                "request_id", 
+                "unknown"
+            )
         }
     )
 
