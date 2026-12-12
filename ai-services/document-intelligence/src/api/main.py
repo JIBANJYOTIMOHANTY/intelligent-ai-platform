@@ -8,6 +8,9 @@ from api.routes.prediction import router as prediction_router
 from api.core.logging_config import configure_logging
 from api.core.exception_handlers import register_exception_handlers
 from api.middleware.request_logging import request_logging_middleware
+
+from fastapi.middleware.cors import CORSMiddleware
+
 import logging
 
 configure_logging()
@@ -37,6 +40,16 @@ app = FastAPI(
     description=settings.app_description,
     version=settings.app_version,
     lifespan=lifespan
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:4200"
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"]
 )
 
 app.middleware("http")(request_logging_middleware)
