@@ -56,3 +56,14 @@ class ModelInfoResponse(BaseModel):
     feature_extractor: str
     categories: list[str]
     is_loaded: bool
+
+class PredictionDetailsResponse(BaseModel):
+    predicted_category: str = Field(
+        ...,
+        description="Predicted document category"
+    )
+
+    decision_scores: dict[str, float] = Field(
+        ...,
+        description="LinearSVC decision scores for each category. These are not probabilities."
+    )

@@ -1,7 +1,7 @@
 import logging
 from fastapi import APIRouter, HTTPException, Request
 
-from api.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest, BatchPredictionResponse, ModelInfoResponse
+from api.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest, BatchPredictionResponse, ModelInfoResponse, PredictionDetailsResponse
 
 logger = logging.getLogger(__name__)
 
@@ -93,3 +93,43 @@ def get_model_info(request: Request):
             status_code=503,
             detail=str(exc)
         ) from exc
+
+@router.post("/predict/details", response_model=PredictionDetailsResponse)
+def predict_document_details(payload: PredictionRequest, request: Request):
+    """
+    Predict a document category and return decision scores.
+    """
+
+    prediction_service = request.app.state.prediction_service
+
+    if not prediction_service.is_loaded:
+        raise HTTPException(
+            status_code=503,
+            detail="Prediction model is not available."
+        )
+
+    try:
+        result = prediction_service.predict_with_scores(payload.text)
+        return PredictionDetailsResponse(**result)
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc)
+        ) from exc
+
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail=str(exc)
+        ) from exc
+
+    except Exception:
+        logger.exception(
+            "Unexpected error occurred during detailed prediction"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Internal prediction error."
+        ) from None

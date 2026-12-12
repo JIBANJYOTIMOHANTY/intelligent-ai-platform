@@ -325,3 +325,73 @@ def test_predict_with_scores_model_not_loaded():
             "The football team won the championship."
         )
 
+
+def test_predict_details_success(client):
+    """
+    Verify detailed prediction returns category and decision scores.
+    """
+
+    response = client.post(
+        "/api/v1/predict/details",
+        json={
+            "text": (
+                "The football team won the championship "
+                "after an exciting final."
+            )
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["predicted_category"] == "sport"
+
+    assert set(data["decision_scores"].keys()) == {
+        "business",
+        "entertainment",
+        "politics",
+        "sport",
+        "tech"
+    }
+
+    assert len(data["decision_scores"]) == 5
+
+    assert data["decision_scores"]["sport"] == max(
+        data["decision_scores"].values()
+    )
+
+
+def test_predict_details_empty_text(client):
+    """
+    Verify empty document validation.
+    """
+
+    response = client.post(
+        "/api/v1/predict/details",
+        json={"text": "   "}
+    )
+
+    assert response.status_code == 422
+
+
+def test_predict_details_model_not_loaded(client):
+    """
+    Verify response when prediction model is unavailable.
+    """
+
+    service = app.state.prediction_service
+    original_status = service.is_loaded
+
+    try:
+        service.is_loaded = False
+
+        response = client.post(
+            "/api/v1/predict/details",
+            json={"text": "A football championship final."}
+        )
+
+        assert response.status_code == 503
+
+    finally:
+        service.is_loaded = original_status
