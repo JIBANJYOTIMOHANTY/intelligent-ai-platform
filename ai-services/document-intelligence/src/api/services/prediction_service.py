@@ -48,7 +48,7 @@ class PredictionService:
         """
 
         if not self.is_loaded:
-            raise ModelNotReadyError("Prediction model has not been loaded.")
+            raise ModelNotReadyError("Prediction model is not available.")
 
         if not text or not text.strip():
             raise InvalidDocumentError("Document text cannot be empty.")
@@ -72,13 +72,13 @@ class PredictionService:
         """
 
         if not self.is_loaded:
-            raise RuntimeError("Model has not been loaded.")
+            raise ModelNotReadyError("Prediction model is not available.")
 
         if not texts:
-            raise ValueError("At least one document is required.")
+            raise InvalidDocumentError("At least one document is required.")
 
         if any(not text or not text.strip() for text in texts):
-            raise ValueError("Documents cannot contain only whitespace.")
+            raise InvalidDocumentError("Documents cannot contain only whitespace.")
 
         features = self.feature_extractor.transform(texts)
 
@@ -94,7 +94,7 @@ class PredictionService:
         """
 
         if not self.is_loaded:
-            raise RuntimeError("Model has not been loaded.")
+            raise ModelNotReadyError("Prediction model is not available.")
 
         return {
             "model_name": type(self.model.model).__name__,
@@ -110,10 +110,10 @@ class PredictionService:
         """
 
         if not self.is_loaded:
-            raise RuntimeError("Model has not been loaded.")
+            raise ModelNotReadyError("Prediction model is not available.")
 
         if not text or not text.strip():
-            raise ValueError("Document text cannot be empty.")
+            raise InvalidDocumentError("Document text cannot be empty.")
 
         features = self.feature_extractor.transform([text])
 

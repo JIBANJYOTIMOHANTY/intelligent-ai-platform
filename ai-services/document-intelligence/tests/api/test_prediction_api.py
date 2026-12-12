@@ -3,7 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 from unittest.mock import patch
 from api.main import app
-
+from api.core.exceptions import ModelNotReadyError
 from api.services.prediction_service import PredictionService
 
 @pytest.fixture(scope="module")
@@ -12,7 +12,7 @@ def client():
     Create a test client and manage application lifespan.
     """
 
-    with TestClient(app) as test_client:
+    with TestClient(app, raise_server_exceptions=False) as test_client:
         yield test_client
 
 
@@ -117,7 +117,7 @@ def test_prediction_service_unexpected_error(client):
 
     assert response.status_code == 500
     assert response.json() == {
-        "detail": "Internal prediction error."
+        "detail": "Internal server error."
     }
 
 def test_prediction_service_not_loaded(client):
@@ -242,7 +242,7 @@ def test_model_info_model_not_loaded(client):
         response = client.get("/api/v1/model/info")
 
         assert response.status_code == 503
-        assert response.json()["detail"] == "Model has not been loaded."
+        assert response.json()["detail"] == "Prediction model is not available."
 
     finally:
         service.is_loaded = original_status
@@ -257,33 +257,18 @@ def prediction_service():
     return service
 
 
-def test_predict_with_scores_success(prediction_service):
+def test_predict_with_scores_model_not_loaded():
     """
-    Verify prediction and decision scores for a valid document.
+    Verify that prediction fails when the model is not loaded.
     """
 
-    text = (
-        "The football team won the championship "
-        "after an exciting final."
-    )
+    service = PredictionService()
 
-    result = prediction_service.predict_with_scores(text)
-
-    assert result["predicted_category"] == "sport"
-
-    assert set(result["decision_scores"].keys()) == {
-        "business",
-        "entertainment",
-        "politics",
-        "sport",
-        "tech"
-    }
-
-    assert len(result["decision_scores"]) == 5
-
-    assert result["decision_scores"]["sport"] == max(
-        result["decision_scores"].values()
-    )
+    with pytest.raises(ModelNotReadyError, match="Prediction model is not available."):
+        
+        service.predict_with_scores(
+            "The football team won the championship."
+        )
 
 
 def test_predict_with_scores_empty_text(prediction_service):
@@ -308,23 +293,6 @@ def test_predict_with_scores_whitespace_text(prediction_service):
         match="Document text cannot be empty."
     ):
         prediction_service.predict_with_scores("   ")
-
-
-def test_predict_with_scores_model_not_loaded():
-    """
-    Verify that prediction fails when the model is not loaded.
-    """
-
-    service = PredictionService()
-
-    with pytest.raises(
-        RuntimeError,
-        match="Model has not been loaded."
-    ):
-        service.predict_with_scores(
-            "The football team won the championship."
-        )
-
 
 def test_predict_details_success(client):
     """
@@ -392,6 +360,7 @@ def test_predict_details_model_not_loaded(client):
         )
 
         assert response.status_code == 503
+        assert response.json()["detail"] == "Prediction model is not available."
 
     finally:
         service.is_loaded = original_status

@@ -1,14 +1,20 @@
-import logging
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
 
-from api.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest, BatchPredictionResponse, ModelInfoResponse, PredictionDetailsResponse
+from api.schemas.prediction import (
+    PredictionRequest,
+    PredictionResponse,
+    BatchPredictionRequest,
+    BatchPredictionResponse,
+    ModelInfoResponse,
+    PredictionDetailsResponse
+)
 
-logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/v1",
-    tags=['Prediction']
+    tags=["Prediction"]
 )
+
 
 @router.post("/predict", response_model=PredictionResponse)
 def predict_document(payload: PredictionRequest, request: Request):
@@ -18,81 +24,39 @@ def predict_document(payload: PredictionRequest, request: Request):
 
     prediction_service = request.app.state.prediction_service
 
-    if not prediction_service.is_loaded:
-        raise HTTPException(
-            status_code=503,
-            detail="Prediction model is not available."
-        )
+    category = prediction_service.predict(payload.text)
 
-    try:
-        category = prediction_service.predict(payload.text)
-        return PredictionResponse(predicted_category=category)
-    
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=422,
-            detail=str(exc)
-        ) from exc
+    return PredictionResponse(predicted_category=category)
 
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=str(exc)
-        ) from exc
-
-    except Exception:
-        logger.exception("Unexpected error occurred during prediction")
-        raise HTTPException(
-            status_code=500, 
-            detail="Internal prediction error."
-        ) from None
 
 @router.post("/predict/batch", response_model=BatchPredictionResponse)
 def predict_batch(payload: BatchPredictionRequest, request: Request):
-    
-    prediction_service = request.app.state.prediction_service
-    
-    if not prediction_service.is_loaded:
-        raise HTTPException(
-            status_code=503,
-            detail="Prediction model is not available."
-        )
+    """
+    Predict categories for multiple documents.
+    """
 
-    try:
-        categories = prediction_service.predict_batch(payload.texts)
-        return BatchPredictionResponse(
-            predictions=[
-                PredictionResponse(predicted_category=category)
-                for category in categories
-            ]
-        )
-        
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-        
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
-        
-    except Exception:
-        logger.exception("Unexpected error occurred during batch prediction")
-        raise HTTPException(
-            status_code=500,
-            detail="Internal prediction error."
-        ) from None
+    prediction_service = request.app.state.prediction_service
+
+    categories = prediction_service.predict_batch(payload.texts)
+
+    return BatchPredictionResponse(
+        predictions=[
+            PredictionResponse(predicted_category=category)
+            for category in categories
+        ]
+    )
+
 
 @router.get("/model/info", response_model=ModelInfoResponse)
 def get_model_info(request: Request):
-    
+    """
+    Retrieve information about the loaded prediction model.
+    """
+
     prediction_service = request.app.state.prediction_service
 
-    try:
-        return prediction_service.get_model_info()
+    return prediction_service.get_model_info()
 
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=str(exc)
-        ) from exc
 
 @router.post("/predict/details", response_model=PredictionDetailsResponse)
 def predict_document_details(payload: PredictionRequest, request: Request):
@@ -102,34 +66,6 @@ def predict_document_details(payload: PredictionRequest, request: Request):
 
     prediction_service = request.app.state.prediction_service
 
-    if not prediction_service.is_loaded:
-        raise HTTPException(
-            status_code=503,
-            detail="Prediction model is not available."
-        )
+    result = prediction_service.predict_with_scores(payload.text)
 
-    try:
-        result = prediction_service.predict_with_scores(payload.text)
-        return PredictionDetailsResponse(**result)
-
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=422,
-            detail=str(exc)
-        ) from exc
-
-    except RuntimeError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail=str(exc)
-        ) from exc
-
-    except Exception:
-        logger.exception(
-            "Unexpected error occurred during detailed prediction"
-        )
-
-        raise HTTPException(
-            status_code=500,
-            detail="Internal prediction error."
-        ) from None
+    return PredictionDetailsResponse(**result)
