@@ -3,6 +3,11 @@ import logging
 from traditional_ml.model_persistance import ModelPersistence
 from api.core.config import settings
 
+from api.core.exceptions import (
+    InvalidDocumentError,
+    ModelNotReadyError
+)
+
 logger = logging.getLogger(__name__)
 
 class PredictionService:
@@ -43,10 +48,10 @@ class PredictionService:
         """
 
         if not self.is_loaded:
-            raise RuntimeError("Model has not been loaded.")
+            raise ModelNotReadyError("Prediction model has not been loaded.")
 
         if not text or not text.strip():
-            raise ValueError("Document text cannot be empty.")
+            raise InvalidDocumentError("Document text cannot be empty.")
 
         # Convert document into TF-IDF features
         features = self.feature_extractor.transform([text])

@@ -6,8 +6,9 @@ from api.services.prediction_service import PredictionService
 from api.core.config import settings 
 from api.routes.prediction import router as prediction_router
 from api.core.logging_config import configure_logging
+from api.core.exception_handlers import register_exception_handlers
+
 import logging
- 
 
 configure_logging()
 logger = logging.getLogger(__name__)
@@ -37,6 +38,8 @@ app = FastAPI(
     version=settings.app_version,
     lifespan=lifespan
 )
+
+register_exception_handlers(app)
 
 app.include_router(prediction_router)
 
