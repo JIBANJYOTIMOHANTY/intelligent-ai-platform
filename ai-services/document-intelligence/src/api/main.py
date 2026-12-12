@@ -7,7 +7,7 @@ from api.core.config import settings
 from api.routes.prediction import router as prediction_router
 from api.core.logging_config import configure_logging
 from api.core.exception_handlers import register_exception_handlers
-
+from api.middleware.request_logging import request_logging_middleware
 import logging
 
 configure_logging()
@@ -39,8 +39,8 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+app.middleware("http")(request_logging_middleware)
 register_exception_handlers(app)
-
 app.include_router(prediction_router)
 
 @app.get("/")
