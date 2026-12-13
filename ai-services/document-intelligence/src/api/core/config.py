@@ -14,6 +14,10 @@ class Settings(BaseSettings):
     app_version: str = "1.0.0"
     app_description: str = "AI-powered document classification service"
 
+    cors_origins: list[str] = [
+        "http://localhost:4200"
+    ]
+
     model_artifact_path: Path = Field(
         default= (
             PROJECT_ROOT
