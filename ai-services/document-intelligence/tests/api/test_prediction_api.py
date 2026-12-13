@@ -1,3 +1,4 @@
+from pydantic import ValidationError
 import pytest
 
 from fastapi.testclient import TestClient
@@ -5,6 +6,7 @@ from unittest.mock import patch
 from api.main import app
 from api.core.exceptions import ModelNotReadyError
 from api.services.prediction_service import PredictionService
+from api.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest
 
 @pytest.fixture(scope="module")
 def client():
@@ -364,3 +366,65 @@ def test_predict_details_model_not_loaded(client):
 
     finally:
         service.is_loaded = original_status
+
+
+def test_batch_prediction_request_with_valid_texts():
+    request = BatchPredictionRequest(
+        texts=[
+            "Artificial intelligence is growing.",
+            "Machine learning is useful."
+        ]
+    )
+
+    assert len(request.texts) == 2
+
+
+def test_batch_prediction_request_trims_whitespace():
+    request = BatchPredictionRequest(
+        texts=["  First document  ", "  Second document  "]
+    )
+
+    assert request.texts == [
+        "First document",
+        "Second document"
+    ]
+
+
+def test_batch_prediction_request_rejects_empty_list():
+    with pytest.raises(ValidationError):
+        BatchPredictionRequest(texts=[])
+
+
+def test_batch_prediction_request_rejects_more_than_20_documents():
+    with pytest.raises(ValidationError):
+        BatchPredictionRequest(texts=["Document"] * 21)
+
+
+def test_batch_prediction_request_accepts_maximum_documents():
+    request = BatchPredictionRequest(
+        texts=["Document"] * 20
+    )
+
+    assert len(request.texts) == 20
+
+
+def test_batch_prediction_request_rejects_whitespace_document():
+    with pytest.raises(ValidationError):
+        BatchPredictionRequest(
+            texts=["Valid document", "   "]
+        )
+
+
+def test_batch_prediction_request_accepts_maximum_document_length():
+    request = BatchPredictionRequest(
+        texts=["a" * 50_000]
+    )
+
+    assert len(request.texts[0]) == 50_000
+
+
+def test_batch_prediction_request_rejects_oversized_document():
+    with pytest.raises(ValidationError):
+        BatchPredictionRequest(
+            texts=["a" * 50_001]
+        )
