@@ -57,3 +57,18 @@ def test_request_size_limit_accepts_exact_limit():
 
     assert response.status_code == 200
     assert response.json()["size"] == 1024
+
+
+def test_request_size_limit_rejects_chunked_request_without_content_length():
+    client = TestClient(create_test_app())
+
+    def body_chunks():
+        yield b"a" * 600
+        yield b"b" * 425
+
+    response = client.post(
+        "/test",
+        content=body_chunks()
+    )
+
+    assert response.status_code == 413
