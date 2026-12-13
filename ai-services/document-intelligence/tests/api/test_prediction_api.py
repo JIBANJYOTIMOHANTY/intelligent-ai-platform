@@ -428,3 +428,29 @@ def test_batch_prediction_request_rejects_oversized_document():
         BatchPredictionRequest(
             texts=["a" * 50_001]
         )
+
+def test_predict_endpoint_rejects_oversized_request(client):
+    """
+    Verify that the HTTP middleware rejects requests
+    exceeding the configured 2 MiB limit.
+    """
+
+    oversized_body = (
+        b'{"text":"'
+        + b"a" * (2 * 1024 * 1024)
+        + b'"}'
+    )
+
+    response = client.post(
+        "/api/v1/predict",
+        content=oversized_body,
+        headers={
+            "Content-Type": "application/json"
+        }
+    )
+
+    assert response.status_code == 413
+
+    assert response.json() == {
+        "detail": "Request body exceeds the maximum allowed size."
+    }
