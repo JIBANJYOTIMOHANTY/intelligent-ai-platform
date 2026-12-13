@@ -5,9 +5,12 @@ from fastapi import FastAPI, HTTPException, Request
 from api.services.prediction_service import PredictionService
 from api.core.config import settings 
 from api.routes.prediction import router as prediction_router
+
 from api.core.logging_config import configure_logging
 from api.core.exception_handlers import register_exception_handlers
+
 from api.middleware.request_logging import request_logging_middleware
+from api.middleware.request_size_limit import RequestSizeLimitMiddleware
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -40,6 +43,11 @@ app = FastAPI(
     description=settings.app_description,
     version=settings.app_version,
     lifespan=lifespan
+)
+
+app.add_middleware(
+    RequestSizeLimitMiddleware,
+    max_body_size=2 * 1024 * 1024
 )
 
 app.add_middleware(
