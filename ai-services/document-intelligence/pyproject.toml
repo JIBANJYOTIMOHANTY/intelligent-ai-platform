@@ -3,3 +3,7 @@
 testpaths = ["tests"]
 pythonpath = ["src"]
 python_files = ["test_*.py"]
+
+[tool.pyrefly]
+python-interpreter-path = "/opt/anaconda3/envs/ai-base/bin/python"
+search-path = ["src"]
