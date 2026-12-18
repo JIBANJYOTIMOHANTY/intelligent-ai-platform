@@ -11,7 +11,7 @@ class BiLSTMClassifier(nn.Module):
         self,
         vocab_size: int, 
         num_classes: int,
-        embedding_dim: int = 128,
+        embedding_dim: int = 64,
         hidden_size: int = 128,
         num_layers: int = 1,
         dropout: float = 0.3,
