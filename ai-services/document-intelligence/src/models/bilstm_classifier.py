@@ -17,7 +17,7 @@ class BiLSTMClassifier(nn.Module):
         dropout: float = 0.3,
         padding_idx: int = 0
     ) -> None:
-        super().__init__
+        super().__init__()
 
         if vocab_size <= 0:
             raise ValueError("vocab_size must be positive")
