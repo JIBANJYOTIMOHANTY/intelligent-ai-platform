@@ -54,7 +54,7 @@ class BiLSTMClassifier(nn.Module):
 
         self.dropout = nn.Dropout(dropout)
 
-        self.clasifier = nn.Linear(
+        self.classifier = nn.Linear(
             in_features=hidden_size * 2,
             out_features=num_classes
         )
@@ -87,6 +87,6 @@ class BiLSTMClassifier(nn.Module):
         )
 
         output = self.dropout(combined_hidden)
-        logits = self.clasifier(output)
+        logits = self.classifier(output)
 
         return logits
