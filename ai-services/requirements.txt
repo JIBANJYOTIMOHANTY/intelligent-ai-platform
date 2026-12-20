@@ -1,6 +1,6 @@
-
 # Deep Learning
 tensorflow==2.20.0
+torch
 
 # Data Processing
 numpy
@@ -17,6 +17,9 @@ seaborn
 nltk
 spacy
 gensim
+transformers
+datasets
+accelerate
 
 # Computer Vision
 opencv-python
@@ -35,11 +38,8 @@ python-multipart
 jupyter
 ipykernel
 
-# pytorch
-torch
-
 # Test
 pytest
 
-# environment variables
+# Environment Variables
 pydantic-settings
