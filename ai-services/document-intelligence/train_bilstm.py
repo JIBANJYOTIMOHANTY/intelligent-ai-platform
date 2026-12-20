@@ -1,12 +1,21 @@
+
 import copy
 from pathlib import Path
 
 import torch
 from torch import nn
 
+from sklearn.metrics import (
+    precision_score,
+    recall_score,
+    f1_score,
+    classification_report
+)
+
 from data.dataset_builder import BBCDatasetBuilder
 from data.data_module import BBCDataModule
 from models.bilstm_classifier import BiLSTMClassifier
+
 
 # --------------------------------------------------
 # 1. Configuration
@@ -22,6 +31,7 @@ EMBEDDING_DIM = 128
 HIDDEN_SIZE = 128
 NUM_LAYERS = 1
 DROPOUT = 0.3
+
 
 # --------------------------------------------------
 # 2. Prepare Dataset
@@ -89,6 +99,7 @@ optimizer = torch.optim.Adam(
     lr=LEARNING_RATE
 )
 
+
 # --------------------------------------------------
 # 6. Early Stopping Variables
 # --------------------------------------------------
@@ -146,6 +157,7 @@ for epoch in range(NUM_EPOCHS):
         f"Training Loss: {average_train_loss:.4f}"
     )
 
+
     # --------------------------------------------------
     # 8. Validation Loop
     # --------------------------------------------------
@@ -155,6 +167,9 @@ for epoch in range(NUM_EPOCHS):
     total_val_loss = 0.0
     total_correct = 0
     total_val_samples = 0
+
+    all_predictions = []
+    all_labels = []
 
     with torch.no_grad():
 
@@ -183,6 +198,20 @@ for epoch in range(NUM_EPOCHS):
 
             total_val_samples += batch_size
 
+            # Store predictions and actual labels
+            all_predictions.extend(
+                predictions.cpu().tolist()
+            )
+
+            all_labels.extend(
+                labels.cpu().tolist()
+            )
+
+
+    # --------------------------------------------------
+    # 9. Calculate Validation Metrics
+    # --------------------------------------------------
+
     average_val_loss = (
         total_val_loss / total_val_samples
     )
@@ -191,13 +220,38 @@ for epoch in range(NUM_EPOCHS):
         total_correct / total_val_samples
     )
 
-    print(
-        f"Validation Loss: {average_val_loss:.4f}, "
-        f"Validation Accuracy: {val_accuracy:.4f}"
+    val_precision = precision_score(
+        all_labels,
+        all_predictions,
+        average="macro",
+        zero_division=0
     )
 
+    val_recall = recall_score(
+        all_labels,
+        all_predictions,
+        average="macro",
+        zero_division=0
+    )
+
+    val_f1 = f1_score(
+        all_labels,
+        all_predictions,
+        average="macro",
+        zero_division=0
+    )
+
+    print(
+        f"Validation Loss: {average_val_loss:.4f}, "
+        f"Accuracy: {val_accuracy:.4f}, "
+        f"Precision: {val_precision:.4f}, "
+        f"Recall: {val_recall:.4f}, "
+        f"Macro F1: {val_f1:.4f}"
+    )
+
+
     # --------------------------------------------------
-    # 9. Check Validation Loss Improvement
+    # 10. Check Validation Loss Improvement
     # --------------------------------------------------
 
     if average_val_loss < best_val_loss:
@@ -225,7 +279,7 @@ for epoch in range(NUM_EPOCHS):
 
 
     # --------------------------------------------------
-    # 10. Early Stopping
+    # 11. Early Stopping
     # --------------------------------------------------
 
     if epochs_without_improvement >= PATIENCE:
@@ -235,24 +289,107 @@ for epoch in range(NUM_EPOCHS):
 
 
 # --------------------------------------------------
-# 11. Restore Best Model
+# 12. Restore Best Model
 # --------------------------------------------------
 
-if best_model_state is not None:
+if best_model_state is None:
+    raise RuntimeError("Training did not produce a valid model.")
 
-    model.load_state_dict(best_model_state)
+model.load_state_dict(best_model_state)
 
-    print("\nTraining completed.")
+print("\nTraining completed.")
+print(f"Best epoch: {best_epoch}")
+print(f"Best validation loss: {best_val_loss:.4f}")
 
-    print(f"Best epoch: {best_epoch}")
 
-    print(
-        f"Best validation loss: {best_val_loss:.4f}"
+# --------------------------------------------------
+# 13. Final Validation Using Best Model
+# --------------------------------------------------
+
+model.eval()
+
+all_predictions = []
+all_labels = []
+
+with torch.no_grad():
+
+    for inputs, labels in data_module.val_dataloader():
+
+        inputs = inputs.to(device)
+
+        # Forward pass using restored best model
+        outputs = model(inputs)
+
+        predictions = outputs.argmax(dim=1)
+
+        all_predictions.extend(
+            predictions.cpu().tolist()
+        )
+
+        all_labels.extend(
+            labels.tolist()
+        )
+
+
+# Calculate final metrics
+val_accuracy = (
+    sum(
+        prediction == label
+        for prediction, label in zip(
+            all_predictions,
+            all_labels
+        )
+    ) / len(all_labels)
+)
+
+val_precision = precision_score(
+    all_labels,
+    all_predictions,
+    average="macro",
+    zero_division=0
+)
+
+val_recall = recall_score(
+    all_labels,
+    all_predictions,
+    average="macro",
+    zero_division=0
+)
+
+val_f1 = f1_score(
+    all_labels,
+    all_predictions,
+    average="macro",
+    zero_division=0
+)
+
+
+print("\nFinal Best Model Validation Metrics:")
+
+print(f"Accuracy:  {val_accuracy:.4f}")
+print(f"Precision: {val_precision:.4f}")
+print(f"Recall:    {val_recall:.4f}")
+print(f"Macro F1:  {val_f1:.4f}")
+
+
+# --------------------------------------------------
+# 14. Final Classification Report
+# --------------------------------------------------
+
+print("\nFinal Validation Classification Report:")
+
+print(
+    classification_report(
+        all_labels,
+        all_predictions,
+        target_names=dataset_builder.label_encoder.classes_,
+        zero_division=0
     )
+)
 
 
 # --------------------------------------------------
-# 12. Save Best Model Checkpoint
+# 15. Save Best Model Checkpoint
 # --------------------------------------------------
 
 checkpoint_dir = Path("artifacts/bilstm")
@@ -271,6 +408,10 @@ torch.save(
         "epoch": best_epoch,
         "model_state_dict": model.state_dict(),
         "validation_loss": best_val_loss,
+        "validation_accuracy": val_accuracy,
+        "validation_precision": val_precision,
+        "validation_recall": val_recall,
+        "validation_macro_f1": val_f1,
         "vocab_size": vocab_size,
         "num_classes": num_classes,
         "embedding_dim": EMBEDDING_DIM,
@@ -286,7 +427,7 @@ print(f"\nBest model saved at: {checkpoint_path}")
 
 
 # --------------------------------------------------
-# 13. Batch Verification
+# 16. Batch Verification
 # --------------------------------------------------
 
 model.eval()
