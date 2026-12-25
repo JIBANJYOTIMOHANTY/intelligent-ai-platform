@@ -4,14 +4,10 @@ import torch
 from torch.utils.data import Dataset
 from transformer_nlp.tokenizer import DistilBertTokenizerWrapper
 
+from transformer_nlp.labels import LABEL2ID
+
 class BBCTransformerDataset(Dataset):
-    LABEL_MAPPING = {
-        "business" : 0,
-        "entertainment" : 1,
-        "politics" : 2,
-        "sport" : 3,
-        "tech" : 4
-    }
+    LABEL_MAPPING = LABEL2ID
 
     def __init__(self, dataframe : pd.DataFrame, tokenizer: DistilBertTokenizerWrapper):
         if dataframe.empty:
