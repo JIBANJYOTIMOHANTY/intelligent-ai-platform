@@ -218,11 +218,8 @@ def main():
             break
 
     print("\nTraining completed!")
-
     print(f"Best validation Macro F1: {best_macro_f1:.4f}")
-
     print(f"Best model location: {ARTIFACT_DIR}")
-
     print(f"Training history: {HISTORY_PATH}")
 
 
