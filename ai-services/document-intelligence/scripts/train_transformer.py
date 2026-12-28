@@ -199,9 +199,7 @@ def main():
             print("\nBest model checkpoint saved!")
 
         else:
-
             epochs_without_improvement += 1
-
             print(
                 "\nNo validation improvement: "
                 f"{epochs_without_improvement}/{PATIENCE}"
@@ -212,16 +210,13 @@ def main():
         # --------------------------------------------------
 
         if epochs_without_improvement >= PATIENCE:
-
             print("\nEarly stopping triggered.")
-
             break
 
     print("\nTraining completed!")
     print(f"Best validation Macro F1: {best_macro_f1:.4f}")
     print(f"Best model location: {ARTIFACT_DIR}")
     print(f"Training history: {HISTORY_PATH}")
-
 
 if __name__ == "__main__":
     main()
