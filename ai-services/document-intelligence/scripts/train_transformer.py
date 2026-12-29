@@ -183,19 +183,14 @@ def main():
         # --------------------------------------------------
 
         if val_metrics["macro_f1"] > best_macro_f1:
-
             best_macro_f1 = val_metrics["macro_f1"]
-
             epochs_without_improvement = 0
-
             trainer.model.save_pretrained(
                 ARTIFACT_DIR
             )
-
             tokenizer.tokenizer.save_pretrained(
                 ARTIFACT_DIR
             )
-
             print("\nBest model checkpoint saved!")
 
         else:
