@@ -143,7 +143,6 @@ def main():
     # --------------------------------------------------
 
     for epoch in range(EPOCHS):
-
         print(f"\n{'=' * 50}")
         print(f"Epoch {epoch + 1}/{EPOCHS}")
         print(f"{'=' * 50}")
@@ -151,7 +150,7 @@ def main():
         train_metrics = trainer.train_one_epoch(
             train_loader
         )
-
+        
         val_metrics = trainer.evaluate(
             val_loader
         )
