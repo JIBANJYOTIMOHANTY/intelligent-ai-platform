@@ -3,6 +3,13 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request
 
 from api.services.prediction_service import PredictionService
+from api.services.transformer_prediction_service import (
+    TransformerPredictionService,
+)
+from api.routes.transformer_prediction import (
+    router as transformer_prediction_router,
+)
+
 from api.core.config import settings 
 from api.routes.prediction import router as prediction_router
 
@@ -19,24 +26,34 @@ import logging
 configure_logging()
 logger = logging.getLogger(__name__)
  
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
     Manage application startup and shutdown.
     """
 
-    # Application startup
+    # Load traditional ML model.
     prediction_service = PredictionService()
     prediction_service.load_model()
-
     app.state.prediction_service = prediction_service
 
+    logger.info("Traditional ML model loaded successfully.")
+
+    # Load DistilBERT transformer model.
+    transformer_prediction_service = TransformerPredictionService()
+    transformer_prediction_service.load_model()
+    app.state.transformer_prediction_service = (
+        transformer_prediction_service
+    )
+
+    logger.info("Transformer model loaded successfully.")
     logger.info("Document Intelligence API started successfully.")
 
     yield
 
-    # Application shutdown
     logger.info("Document Intelligence API shutting down.")
+
 
 app = FastAPI(
     title=settings.app_name,
@@ -60,7 +77,7 @@ app.add_middleware(
 
 app.middleware("http")(request_logging_middleware)
 register_exception_handlers(app)
-app.include_router(prediction_router)
+app.include_router(transformer_prediction_router)
 
 @app.get("/")
 def root():
@@ -100,4 +117,31 @@ def readiness_check(request: Request):
     return {
         "status": "ready",
         "model_loaded": True
+    }
+
+
+@app.get("/ready/transformer")
+def transformer_readiness_check(request: Request):
+    """
+    Check whether the transformer prediction model is loaded.
+    """
+
+    transformer_service = getattr(
+        request.app.state,
+        "transformer_prediction_service",
+        None,
+    )
+
+    if (
+        transformer_service is None
+        or not transformer_service.is_loaded
+    ):
+        raise HTTPException(
+            status_code=503,
+            detail="Transformer prediction model is not loaded.",
+        )
+
+    return {
+        "status": "ready",
+        "transformer_model_loaded": True,
     }
