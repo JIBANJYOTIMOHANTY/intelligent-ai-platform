@@ -1,6 +1,6 @@
 import pytest
 
-from src.data.label_encoder import CategoryLabelEncoder
+from data.label_encoder import CategoryLabelEncoder
 
 class TestCategoryLabelEncoder:
     @pytest.fixture

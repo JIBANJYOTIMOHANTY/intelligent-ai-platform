@@ -130,3 +130,162 @@ def test_prediction_without_loading_raises_error():
     with pytest.raises(RuntimeError, match="Predictor is not loaded"):
 
         predictor.predict("Some news article")
+
+# --------------------------------------------------
+# Input validation tests
+# --------------------------------------------------
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        " ",
+        "\n\t",
+    ],
+)
+def test_predict_rejects_empty_text(predictor, text):
+
+    with pytest.raises(ValueError, match="cannot be empty"):
+        predictor.predict(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        None,
+        123,
+        12.5,
+        ["Some article"],
+    ],
+)
+def test_predict_rejects_invalid_text_type(predictor, text):
+
+    with pytest.raises(TypeError, match="must be a string"):
+        predictor.predict(text)
+
+
+def test_predict_batch_rejects_empty_batch(predictor):
+
+    with pytest.raises(ValueError, match="cannot be empty"):
+        predictor.predict_batch([])
+
+
+@pytest.mark.parametrize(
+    "texts",
+    [
+        "Some article",
+        None,
+        123,
+        ("Article one", "Article two"),
+    ],
+)
+def test_predict_batch_rejects_invalid_batch_type(predictor, texts):
+
+    with pytest.raises(TypeError, match="list of strings"):
+        predictor.predict_batch(texts)
+
+
+def test_predict_batch_rejects_batch_exceeding_limit(predictor):
+
+    predictor.max_batch_size = 2
+
+    texts = [
+        "Article one",
+        "Article two",
+        "Article three",
+    ]
+
+    with pytest.raises(ValueError, match="exceeds the maximum"):
+        predictor.predict_batch(texts)
+
+
+def test_predict_batch_rejects_empty_text_inside_batch(predictor):
+
+    texts = [
+        "Valid article",
+        "   ",
+    ]
+
+    with pytest.raises(ValueError, match="cannot be empty"):
+        predictor.predict_batch(texts)
+
+
+def test_predict_batch_rejects_invalid_text_type_inside_batch(predictor):
+
+    texts = [
+        "Valid article",
+        None,
+    ]
+
+    with pytest.raises(TypeError, match="must be a string"):
+        predictor.predict_batch(texts)
+
+# --------------------------------------------------
+# Configuration validation tests
+# --------------------------------------------------
+
+@pytest.mark.parametrize("max_length", [0, -1, 1.5, True, None])
+def test_predict_rejects_invalid_max_length(max_length):
+
+    with pytest.raises(ValueError, match="max_length"):
+        DistilBertPredictor(max_length=max_length)
+
+
+@pytest.mark.parametrize("max_batch_size", [0, -1, 1.5, True, None])
+def test_predict_rejects_invalid_max_batch_size(max_batch_size):
+
+    with pytest.raises(ValueError, match="max_batch_size"):
+        DistilBertPredictor(max_batch_size=max_batch_size)
+
+
+def test_predictor_uses_cpu_when_explicitly_configured():
+
+    predictor = DistilBertPredictor(device="cpu")
+
+    assert predictor.device == torch.device("cpu")
+
+
+def test_predictor_rejects_invalid_device():
+
+    with pytest.raises((RuntimeError, ValueError, TypeError)):
+        DistilBertPredictor(device="invalid-device")
+
+# --------------------------------------------------
+# Model output validation tests
+# --------------------------------------------------
+
+class InvalidShapeModel(torch.nn.Module):
+
+    def forward(self, input_ids, attention_mask):
+
+        return SimpleNamespace(
+            logits=torch.randn(input_ids.shape[0], 3)
+        )
+
+
+class NonFiniteModel(torch.nn.Module):
+
+    def forward(self, input_ids, attention_mask):
+
+        return SimpleNamespace(
+            logits=torch.tensor(
+                [[float("nan"), 1.0, 2.0, 3.0, 4.0]],
+                device=input_ids.device,
+            ).repeat(input_ids.shape[0], 1)
+        )
+
+
+def test_predict_rejects_unexpected_model_output_shape(predictor):
+
+    predictor.model = InvalidShapeModel()
+
+    with pytest.raises(RuntimeError, match="Unexpected model output shape"):
+        predictor.predict("Technology news article")
+
+
+def test_predict_rejects_non_finite_model_logits(predictor):
+
+    predictor.model = NonFiniteModel()
+
+    with pytest.raises(RuntimeError, match="non-finite logits"):
+        predictor.predict("Technology news article")

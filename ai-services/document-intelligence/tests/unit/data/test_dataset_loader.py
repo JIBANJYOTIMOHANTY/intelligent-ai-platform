@@ -2,7 +2,7 @@
 import pandas as pd
 import pytest
 
-from src.data.dataset_loader import BBCDatasetLoader
+from data.dataset_loader import BBCDatasetLoader
 
 
 @pytest.fixture
