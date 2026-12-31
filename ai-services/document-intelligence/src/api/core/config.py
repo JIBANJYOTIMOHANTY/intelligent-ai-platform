@@ -27,6 +27,15 @@ class Settings(BaseSettings):
         )
     )
 
+    transformer_model_path: Path = Field(
+        default=(
+            PROJECT_ROOT
+            / "artifacts"
+            / "transformer"
+            / "distilbert_bbc_best"
+        )
+    )
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding='utf-8',
