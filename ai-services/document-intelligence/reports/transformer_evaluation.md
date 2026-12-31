@@ -2,8 +2,7 @@
 
 ## 1. Project Overview
 
-This project implements a multi-class news classification system using
-DistilBERT, a lightweight Transformer-based language model.
+This project implements a multi-class news classification system using DistilBERT, a lightweight Transformer-based language model.
 
 The objective is to classify BBC News articles into five categories:
 
@@ -13,16 +12,12 @@ The objective is to classify BBC News articles into five categories:
 - Sport
 - Tech
 
-The Transformer model is compared against two previously implemented
-approaches:
+The Transformer model is compared against two previously implemented approaches:
 
 - TF-IDF with Linear Support Vector Classification (LinearSVC)
 - Bidirectional LSTM (BiLSTM)
 
-The evaluation focuses on classification performance, generalization,
-prediction errors, confidence scores, and calibration.
-
----
+The evaluation focuses on classification performance, generalization, prediction errors, confidence scores, calibration, and inference performance.
 
 ## 2. Dataset
 
@@ -37,8 +32,7 @@ prediction errors, confidence scores, and calibration.
 
 The dataset was split using stratified sampling with `random_state=42`.
 
-Stratification preserves the approximate class distribution across
-training, validation, and test datasets.
+Stratification preserves the approximate class distribution across training, validation, and test datasets.
 
 The test dataset was kept separate from model training and validation.
 
@@ -52,18 +46,17 @@ The test dataset was kept separate from model training and validation.
 | Sport | 3 |
 | Tech | 4 |
 
----
-
 ## 3. Model Architecture
 
-**Model:** DistilBERT  
-**Pretrained checkpoint:** `distilbert-base-uncased`  
-**Task:** Sequence classification  
+**Model:** DistilBERT
+
+**Pretrained checkpoint:** `distilbert-base-uncased`
+
+**Task:** Sequence classification
+
 **Number of output classes:** 5
 
-DistilBERT provides contextual text representations using a Transformer
-architecture. A classification head maps these representations to the
-five BBC News categories.
+DistilBERT provides contextual text representations using a Transformer architecture. A classification head maps these representations to the five BBC News categories.
 
 ### Tokenization configuration
 
@@ -101,12 +94,9 @@ The best checkpoint was selected using validation macro F1.
 
 The best validation macro F1 was achieved at epoch 3.
 
----
-
 ## 4. Test Set Evaluation
 
-The selected DistilBERT checkpoint was evaluated on the held-out test
-dataset containing 334 records.
+The selected DistilBERT checkpoint was evaluated on the held-out test dataset containing 334 records.
 
 ### Overall performance
 
@@ -114,8 +104,8 @@ dataset containing 334 records.
 |---|---:|
 | Test loss | 0.0696 |
 | Accuracy | 98.20% |
-| Macro precision | 98.40% |
-| Macro recall | 98.20% |
+| Macro precision | 98.32% |
+| Macro recall | 98.08% |
 | Macro F1-score | 98.19% |
 | Weighted F1-score | 98.21% |
 
@@ -133,10 +123,7 @@ The model correctly classified 328 out of 334 test samples.
 
 The model performed consistently across all five categories.
 
-Sport achieved perfect recall, while Entertainment and Politics
-achieved perfect precision in this test evaluation.
-
----
+Sport achieved perfect recall, while Entertainment and Politics achieved perfect precision in this test evaluation.
 
 ## 5. Confusion Matrix
 
@@ -159,10 +146,7 @@ Rows represent actual classes and columns represent predicted classes.
 - One Politics article was predicted as Business.
 - One Politics article was predicted as Sport.
 
-Most classification errors occurred between categories with potentially
-overlapping subject matter.
-
----
+Most classification errors occurred between categories with potentially overlapping subject matter.
 
 ## 6. Misclassification Analysis
 
@@ -187,8 +171,7 @@ The test evaluation produced:
 
 ### Observations
 
-Some classification errors involve articles discussing topics that
-could reasonably overlap across multiple categories.
+Some classification errors involve articles discussing topics that could reasonably overlap across multiple categories.
 
 Examples include:
 
@@ -197,8 +180,7 @@ Examples include:
 - Electronic identification technology involving Entertainment and Tech.
 - Policy discussions involving Politics and Business.
 
-These are plausible explanations based on the article topics, rather
-than proof of which features caused individual predictions.
+These are plausible explanations based on the article topics, rather than proof of which features caused individual predictions.
 
 ### Confidence analysis
 
@@ -208,17 +190,14 @@ than proof of which features caused individual predictions.
 | Incorrect predictions | 81.15% |
 
 The model was generally more confident in correct predictions.
+
 However, some incorrect predictions also received high confidence.
 
-This demonstrates why confidence scores should not be treated as
-guarantees of prediction correctness.
-
----
+This demonstrates why confidence scores should not be treated as guarantees of prediction correctness.
 
 ## 7. Comparison Against Other Models
 
-The following results compare the three implemented approaches on
-the same 1,557-training / 334-test split.
+The following results compare the three implemented approaches on the same 1,557-training / 334-test split.
 
 | Model | Accuracy | Macro F1 | Weighted F1 | Rank |
 |---|---:|---:|---:|---:|
@@ -240,23 +219,15 @@ Compared with BiLSTM:
 
 ### Interpretation
 
-DistilBERT achieved the best classification performance among the
-three evaluated models.
+DistilBERT achieved the best classification performance among the three evaluated models.
 
-LinearSVC remains a competitive lightweight baseline. DistilBERT
-provides better classification performance at the cost of a larger
-model and greater computational requirements.
+LinearSVC remains a competitive lightweight baseline. DistilBERT provides better classification performance at the cost of a larger model and greater computational requirements.
 
-The comparison uses previously recorded baseline results. The
-comparison should be interpreted with the assumption that the same
-data split and evaluation protocol were used for all models.
-
----
+The comparison uses previously recorded baseline results. The comparison should be interpreted with the assumption that the same data split and evaluation protocol were used for all models.
 
 ## 8. Confidence Calibration
 
-Temperature scaling was used to examine whether the model's predicted
-probabilities could be better calibrated.
+Temperature scaling was used to examine whether the model's predicted probabilities could be better calibrated.
 
 The optimal temperature was estimated using the validation dataset.
 
@@ -272,16 +243,14 @@ The optimal temperature was estimated using the validation dataset.
 |---|---:|---:|
 | Accuracy | 98.50% | 98.50% |
 | Average confidence | 98.59% | 98.60% |
-| Expected Calibration Error | 0.005596 | 0.005727 |
+| Expected Calibration Error | 0.005596 | 0.005729 |
 | Negative Log-Likelihood | 0.0833 | 0.0832 |
 
-The temperature value is very close to 1.0, indicating that the
-original confidence scores were already well calibrated on the
-validation dataset.
+The temperature value is very close to 1.0, indicating that the original confidence scores were already well calibrated on the validation dataset.
 
 Temperature scaling did not meaningfully improve calibration.
-Therefore, the original model is retained without applying the
-calibrated temperature.
+
+Therefore, the original model is retained without applying the calibrated temperature.
 
 ### Reliability bin analysis
 
@@ -293,15 +262,9 @@ calibrated temperature.
 
 Most predictions fall in the 0.9–1.0 confidence range.
 
-Only three of the ten configured bins contain predictions. Accuracy
-estimates in bins with very few samples are statistically unstable
-and should be interpreted cautiously.
+Only three of the ten configured bins contain predictions. Accuracy estimates in bins with very few samples are statistically unstable and should be interpreted cautiously.
 
-The calibration metrics were calculated on the same validation set
-used to estimate the temperature. They should not be treated as an
-independent estimate of calibration performance on unseen data.
-
----
+The calibration metrics were calculated on the same validation set used to estimate the temperature. They should not be treated as an independent estimate of calibration performance on unseen data.
 
 ## 9. Generated Evaluation Artifacts
 
@@ -322,35 +285,101 @@ The following files are generated under `artifacts/transformer/`.
 | `reliability_diagram.png` | Reliability diagram |
 | `reliability_bins.csv` | Confidence-bin statistics |
 | `reliability_metrics.json` | Reliability metrics |
+| `inference_benchmark_cpu.json` | CPU inference benchmark |
+| `inference_benchmark_mps.json` | MPS inference benchmark |
+| `inference_device_comparison.json` | Structured CPU vs MPS comparison |
+| `inference_device_comparison.csv` | Tabular CPU vs MPS comparison |
 
----
+## 10. Inference Performance Benchmark
 
-## 10. Limitations and Future Improvements
+### Benchmark environment
 
-Although DistilBERT achieved strong results, several limitations
-should be considered.
+The fine-tuned DistilBERT model was benchmarked on an Apple Silicon MacBook Air M4 using two execution devices:
 
-1. **Dataset size:** The dataset contains 2,225 records, which is
-   relatively small for training and evaluating deep learning models.
+- **MPS:** Apple Metal Performance Shaders.
+- **CPU:** Standard CPU execution.
 
-2. **Dataset coverage:** The model was evaluated on BBC News categories
-   and may not generalize equally well to news from other publishers,
-   domains, or writing styles.
+Both benchmarks used the same fine-tuned DistilBERT checkpoint and tokenizer.
 
-3. **Class overlap:** Some articles discuss multiple related topics,
-   which can make a single-label classification task difficult.
+Benchmark configuration:
 
-4. **Confidence reliability:** A high confidence score does not
-   guarantee a correct prediction. Some incorrect predictions had
-   confidence above 95%.
+- Warm-up performed before measurements.
+- 30 measurement runs per benchmark.
+- Single-text and batch inference evaluated separately.
+- Batch sizes: 1, 8, 16, and 24.
+- Median and P95 latency recorded.
+- Throughput measured in articles per second.
 
-5. **Calibration sample size:** The validation dataset contains
-   334 samples, and most predictions fall into one confidence bin.
-   Larger and more diverse datasets would provide a more informative
-   calibration assessment.
+### CPU vs MPS performance
 
-6. **Computational cost:** DistilBERT requires more memory and
-   computation than the TF-IDF and LinearSVC approach.
+| Metric | CPU Median | MPS Median | MPS Speedup |
+|---|---:|---:|---:|
+| Single prediction | 27.17 ms | 15.10 ms | 1.80x |
+| Batch 1 | 27.12 ms | 14.72 ms | 1.84x |
+| Batch 8 | 172.79 ms | 91.67 ms | 1.88x |
+| Batch 16 | 338.72 ms | 180.14 ms | 1.88x |
+| Batch 24 | 501.91 ms | 269.77 ms | 1.86x |
+
+### Batch inference throughput
+
+| Batch Size | CPU (articles/sec) | MPS (articles/sec) |
+|---:|---:|---:|
+| 1 | 36.87 | 67.95 |
+| 8 | 46.30 | 87.27 |
+| 16 | 47.24 | 88.82 |
+| 24 | 47.82 | 88.96 |
+
+### Model loading performance
+
+| Device | Model Loading Time |
+|---|---:|
+| CPU | 1.06 seconds |
+| MPS | 1.49 seconds |
+
+CPU loaded the model faster, while MPS delivered substantially better inference performance.
+
+### Performance observations
+
+1. MPS achieved approximately 1.8–1.9x faster inference than CPU across the tested batch sizes.
+2. Single-text inference achieved a median latency of approximately 15.10 ms on MPS.
+3. Batch size 24 achieved the highest measured MPS throughput at approximately 88.96 articles per second.
+4. Throughput improvements became smaller beyond batch size 8, indicating diminishing returns from increasing batch size.
+5. Model loading was faster on CPU, but this is a one-time startup cost when the model is loaded once and reused.
+
+### Deployment considerations
+
+- MPS is the preferred inference device in the tested Apple Silicon development environment.
+- CPU remains a fallback when MPS is unavailable.
+- The model should be loaded once during application startup rather than reloaded for every prediction.
+- Batch inference can improve throughput for workloads involving multiple documents.
+- These measurements represent local model inference performance, not end-to-end API latency under production traffic.
+
+### Benchmark artifacts
+
+- `artifacts/transformer/inference_benchmark_cpu.json`
+- `artifacts/transformer/inference_benchmark_mps.json`
+- `artifacts/transformer/inference_device_comparison.json`
+- `artifacts/transformer/inference_device_comparison.csv`
+
+The benchmark results demonstrate that the fine-tuned DistilBERT model supports efficient local inference, with Apple MPS providing a significant performance advantage over CPU execution in the tested environment.
+
+## 11. Limitations and Future Improvements
+
+Although DistilBERT achieved strong results, several limitations should be considered.
+
+1. **Dataset size:** The dataset contains 2,225 records, which is relatively small for training and evaluating deep learning models.
+
+2. **Dataset coverage:** The model was evaluated on BBC News categories and may not generalize equally well to news from other publishers, domains, or writing styles.
+
+3. **Class overlap:** Some articles discuss multiple related topics, which can make a single-label classification task difficult.
+
+4. **Confidence reliability:** A high confidence score does not guarantee a correct prediction. Some incorrect predictions had confidence above 95%.
+
+5. **Calibration sample size:** The validation dataset contains 334 samples, and most predictions fall into one confidence bin. Larger and more diverse datasets would provide a more informative calibration assessment.
+
+6. **Computational cost:** DistilBERT requires more memory and computation than the TF-IDF and LinearSVC approach.
+
+7. **Hardware dependency:** The measured MPS performance is specific to the tested Apple Silicon environment. Inference performance may differ on other hardware and deployment platforms.
 
 Potential future improvements include:
 
@@ -358,27 +387,19 @@ Potential future improvements include:
 - Testing on longer articles and different publishers.
 - Further analysis of high-confidence incorrect predictions.
 - Model inference optimization.
-- Monitoring prediction confidence and classification errors
-  after deployment.
+- Monitoring prediction confidence and classification errors after deployment.
+- Benchmarking under concurrent requests and realistic API workloads.
 
----
+## 12. Final Conclusion
 
-## 11. Final Conclusion
+DistilBERT achieved 98.20% accuracy and 98.19% macro F1-score on the held-out BBC News test dataset.
 
-DistilBERT achieved 98.20% accuracy and 98.19% macro F1-score on the
-held-out BBC News test dataset.
+It outperformed both LinearSVC and BiLSTM in the recorded model comparison.
 
-It outperformed both LinearSVC and BiLSTM in the recorded model
-comparison.
+The model demonstrated strong performance across all five news categories, with only six incorrect predictions out of 334 test samples.
 
-The model demonstrated strong performance across all five news
-categories, with only six incorrect predictions out of 334 test
-samples.
+The calibration analysis also showed that the model's confidence scores were already well calibrated on the validation dataset, and temperature scaling provided no meaningful improvement.
 
-The calibration analysis also showed that the model's confidence
-scores were already well calibrated on the validation dataset, and
-temperature scaling provided no meaningful improvement.
+Inference benchmarking demonstrated that Apple MPS delivered approximately 1.8–1.9x faster inference than CPU execution on the tested MacBook Air M4.
 
-Based on the current experiments, DistilBERT is the selected model
-for the BBC News classification project, while LinearSVC remains
-a useful lightweight baseline.
+Based on the current experiments, DistilBERT is the selected model for the BBC News classification project, while LinearSVC remains a useful lightweight baseline.
