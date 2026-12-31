@@ -8,15 +8,76 @@ from api.core.exceptions import ModelNotReadyError
 from api.services.prediction_service import PredictionService
 from api.schemas.prediction import PredictionRequest, PredictionResponse, BatchPredictionRequest
 
+from unittest.mock import MagicMock, patch
+from api.services.transformer_prediction_service import (
+    TransformerPredictionService,
+)
+
 @pytest.fixture(scope="module")
 def client():
     """
-    Create a test client and manage application lifespan.
+    Create a test client with a mocked transformer model.
+    The traditional ML model loads normally.
     """
 
-    with TestClient(app, raise_server_exceptions=False) as test_client:
-        yield test_client
+    def mock_transformer_load(service):
+        predictor = MagicMock()
 
+        predictor.device = "cpu"
+        predictor.max_length = 256
+        predictor.max_batch_size = 32
+
+        predictor.model.config.id2label = {
+            0: "business",
+            1: "entertainment",
+            2: "politics",
+            3: "sport",
+            4: "tech",
+        }
+
+        prediction = {
+            "predicted_category": "sport",
+            "confidence": 0.98,
+            "probabilities": {
+                "business": 0.001,
+                "entertainment": 0.002,
+                "politics": 0.003,
+                "sport": 0.98,
+                "tech": 0.014,
+            },
+        }
+
+        predictor.predict.return_value = prediction
+        predictor.predict_batch.return_value = [
+            prediction,
+            {
+                "predicted_category": "business",
+                "confidence": 0.95,
+                "probabilities": {
+                    "business": 0.95,
+                    "entertainment": 0.01,
+                    "politics": 0.01,
+                    "sport": 0.02,
+                    "tech": 0.01,
+                },
+            },
+        ]
+
+        service.predictor = predictor
+        service.is_loaded = True
+
+        return service
+
+    with patch.object(
+        TransformerPredictionService,
+        "load_model",
+        mock_transformer_load,
+    ):
+        with TestClient(
+            app,
+            raise_server_exceptions=False,
+        ) as test_client:
+            yield test_client
 
 def test_root_endpoint(client):
     response = client.get("/")
@@ -453,4 +514,87 @@ def test_predict_endpoint_rejects_oversized_request(client):
 
     assert response.json() == {
         "detail": "Request body exceeds the maximum allowed size."
+    }
+
+def test_transformer_predict_endpoint(client):
+    response = client.post(
+        "/api/v1/transformer/predict",
+        json={
+            "text": "The football team won the championship."
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["predicted_category"] == "sport"
+    assert data["confidence"] == 0.98
+    assert data["probabilities"]["sport"] == 0.98
+    assert len(data["probabilities"]) == 5
+
+
+def test_transformer_predict_endpoint_with_empty_text(client):
+    response = client.post(
+        "/api/v1/transformer/predict",
+        json={"text": ""},
+    )
+
+    assert response.status_code == 422
+
+
+def test_transformer_batch_prediction_success(client):
+    response = client.post(
+        "/api/v1/transformer/predict/batch",
+        json={
+            "texts": [
+                "The football team won the championship.",
+                "The company reported increased profits.",
+            ]
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data["predictions"]) == 2
+    assert data["predictions"][0]["predicted_category"] == "sport"
+    assert data["predictions"][1]["predicted_category"] == "business"
+
+
+def test_transformer_batch_prediction_empty_list(client):
+    response = client.post(
+        "/api/v1/transformer/predict/batch",
+        json={"texts": []},
+    )
+
+    assert response.status_code == 422
+
+
+def test_transformer_model_info_endpoint(client):
+    response = client.get(
+        "/api/v1/transformer/model/info"
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["model_name"] == "DistilBERT"
+    assert data["model_type"] == "transformer"
+    assert data["device"] == "cpu"
+    assert data["max_length"] == 256
+    assert data["max_batch_size"] == 32
+    assert data["is_loaded"] is True
+
+
+def test_transformer_readiness_endpoint(client):
+    response = client.get("/ready/transformer")
+
+    assert response.status_code == 200
+
+    assert response.json() == {
+        "status": "ready",
+        "transformer_model_loaded": True,
     }

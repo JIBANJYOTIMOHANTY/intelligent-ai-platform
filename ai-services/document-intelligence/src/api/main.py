@@ -57,9 +57,67 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.app_name,
-    description=settings.app_description,
+    description="""
+
+        # Document Intelligence API
+
+        An AI-powered document classification service supporting
+        traditional machine learning and transformer-based NLP.
+
+        ## Available models
+
+        ### 1. Traditional ML — TF-IDF + LinearSVC
+        - Lightweight text classification.
+        - Supports single and batch predictions.
+        - Provides decision scores for individual predictions.
+        - Decision scores are not probabilities.
+
+        ### 2. Transformer — Fine-tuned DistilBERT
+        - Context-aware document classification.
+        - Supports single and batch predictions.
+        - Returns confidence and class probabilities.
+        - Uses Apple MPS, CUDA, or CPU depending on availability.
+
+        ## Supported categories
+
+        - Business
+        - Entertainment
+        - Politics
+        - Sport
+        - Technology
+
+        ## Usage
+
+        Use the prediction endpoints to classify documents.
+        Use model information endpoints to inspect loaded models.
+        Use health and readiness endpoints to monitor service availability.
+
+        Maximum batch size: 20 documents.
+        Maximum document length: 50,000 characters.
+
+
+    """,
+    lifespan=lifespan,
     version=settings.app_version,
-    lifespan=lifespan
+    openapi_tags=[
+        {
+            "name": "Prediction",
+            "description": (
+                "Traditional ML document classification using "
+                "TF-IDF and LinearSVC."
+            ),
+        },
+        {
+            "name": "Transformer Prediction",
+            "description": (
+                "Context-aware document classification using "
+                "fine-tuned DistilBERT."
+            ),
+        },
+    ],
+    contact={
+        "name": "Document Intelligence API",
+    },
 )
 
 app.add_middleware(
@@ -77,6 +135,8 @@ app.add_middleware(
 
 app.middleware("http")(request_logging_middleware)
 register_exception_handlers(app)
+
+app.include_router(prediction_router)
 app.include_router(transformer_prediction_router)
 
 @app.get("/")
