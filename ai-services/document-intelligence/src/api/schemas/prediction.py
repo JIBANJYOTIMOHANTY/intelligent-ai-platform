@@ -67,3 +67,29 @@ class PredictionDetailsResponse(BaseModel):
         ...,
         description="LinearSVC decision scores for each category. These are not probabilities."
     )
+
+
+class TransformerPredictionResponse(BaseModel):
+    """Response containing a DistilBERT prediction and probabilities."""
+
+    predicted_category: str
+    confidence: float
+    probabilities: dict[str, float]
+
+
+class TransformerBatchPredictionResponse(BaseModel):
+    """Response containing multiple DistilBERT predictions."""
+
+    predictions: list[TransformerPredictionResponse]
+
+
+class TransformerModelInfoResponse(BaseModel):
+    """Information about the loaded DistilBERT model."""
+
+    model_name: str
+    model_type: str
+    device: str
+    max_length: int
+    max_batch_size: int
+    categories: list[str]
+    is_loaded: bool
