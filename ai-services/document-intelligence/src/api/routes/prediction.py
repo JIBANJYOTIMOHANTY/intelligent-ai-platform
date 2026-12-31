@@ -8,7 +8,7 @@ from api.schemas.prediction import (
     ModelInfoResponse,
     PredictionDetailsResponse
 )
-
+from api.core.openapi import POST_ERROR_RESPONSES, GET_ERROR_RESPONSES
 
 router = APIRouter(
     prefix="/api/v1",
@@ -16,7 +16,7 @@ router = APIRouter(
 )
 
 
-@router.post("/predict", response_model=PredictionResponse)
+@router.post("/predict", response_model=PredictionResponse, responses=POST_ERROR_RESPONSES)
 def predict_document(payload: PredictionRequest, request: Request):
     """
     Predict the category of the submitted document.
@@ -29,7 +29,7 @@ def predict_document(payload: PredictionRequest, request: Request):
     return PredictionResponse(predicted_category=category)
 
 
-@router.post("/predict/batch", response_model=BatchPredictionResponse)
+@router.post("/predict/batch", response_model=BatchPredictionResponse, responses=POST_ERROR_RESPONSES)
 def predict_batch(payload: BatchPredictionRequest, request: Request):
     """
     Predict categories for multiple documents.
@@ -47,7 +47,7 @@ def predict_batch(payload: BatchPredictionRequest, request: Request):
     )
 
 
-@router.get("/model/info", response_model=ModelInfoResponse)
+@router.get("/model/info", response_model=ModelInfoResponse, responses=GET_ERROR_RESPONSES)
 def get_model_info(request: Request):
     """
     Retrieve information about the loaded prediction model.
@@ -58,7 +58,7 @@ def get_model_info(request: Request):
     return prediction_service.get_model_info()
 
 
-@router.post("/predict/details", response_model=PredictionDetailsResponse)
+@router.post("/predict/details", response_model=PredictionDetailsResponse, responses=POST_ERROR_RESPONSES)
 def predict_document_details(payload: PredictionRequest, request: Request):
     """
     Predict a document category and return decision scores.

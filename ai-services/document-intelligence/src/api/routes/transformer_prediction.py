@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Request
+from api.core.openapi import GET_ERROR_RESPONSES, POST_ERROR_RESPONSES
 
 from api.schemas.prediction import (
     BatchPredictionRequest,
@@ -13,7 +14,7 @@ router = APIRouter(
     tags=["Transformer Prediction"],
 )
 
-@router.post("/predict", response_model=TransformerPredictionResponse)
+@router.post("/predict", response_model=TransformerPredictionResponse, responses=POST_ERROR_RESPONSES)
 def predict_transformer(payload: PredictionRequest, request: Request):
     """Classify one document using the fine-tuned DistilBERT model."""
 
@@ -21,7 +22,7 @@ def predict_transformer(payload: PredictionRequest, request: Request):
 
     return service.predict(payload.text)
 
-@router.post("/predict/batch", response_model=TransformerBatchPredictionResponse)
+@router.post("/predict/batch", response_model=TransformerBatchPredictionResponse, responses=POST_ERROR_RESPONSES)
 def predict_transformer_batch(payload: BatchPredictionRequest, request: Request):
     """Classify multiple documents using DistilBERT."""
 
@@ -33,7 +34,7 @@ def predict_transformer_batch(payload: BatchPredictionRequest, request: Request)
         "predictions" : predictions
     }
 
-@router.get("/model/info", response_model=TransformerModelInfoResponse)
+@router.get("/model/info", response_model=TransformerModelInfoResponse, responses=GET_ERROR_RESPONSES)
 def get_transformer_model_info(request: Request):
     """Return information about the loaded DistilBERT model."""
 
