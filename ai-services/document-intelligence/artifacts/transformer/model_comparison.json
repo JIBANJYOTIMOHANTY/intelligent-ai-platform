@@ -1,0 +1,45 @@
+{
+    "dataset": "BBC News Classification",
+    "training_samples": 1557,
+    "test_samples": 334,
+    "ranking_metric": "macro_f1",
+    "models": [
+        {
+            "model": "LinearSVC (TF-IDF)",
+            "train_samples": 1557,
+            "test_samples": 334,
+            "accuracy": 0.9671,
+            "macro_f1": 0.9658,
+            "weighted_f1": 0.9671
+        },
+        {
+            "model": "BiLSTM",
+            "train_samples": 1557,
+            "test_samples": 334,
+            "accuracy": 0.8084,
+            "macro_f1": 0.8066,
+            "weighted_f1": 0.8095
+        },
+        {
+            "model": "DistilBERT",
+            "train_samples": 1557,
+            "test_samples": 334,
+            "accuracy": 0.9820359281437125,
+            "macro_f1": 0.9818969866651102,
+            "weighted_f1": 0.9820602561777925
+        }
+    ],
+    "improvements_over_baselines": [
+        {
+            "baseline_model": "LinearSVC (TF-IDF)",
+            "accuracy_improvement_pp": 1.49,
+            "macro_f1_improvement_pp": 1.61
+        },
+        {
+            "baseline_model": "BiLSTM",
+            "accuracy_improvement_pp": 17.36,
+            "macro_f1_improvement_pp": 17.53
+        }
+    ],
+    "best_model": "DistilBERT"
+}

@@ -1,0 +1,3 @@
+baseline_model,accuracy_improvement_pp,macro_f1_improvement_pp
+LinearSVC (TF-IDF),1.49,1.61
+BiLSTM,17.36,17.53

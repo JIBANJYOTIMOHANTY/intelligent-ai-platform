@@ -1,0 +1,4 @@
+model,train_samples,test_samples,accuracy,macro_f1,weighted_f1,macro_f1_rank
+DistilBERT,1557,334,0.9820359281437125,0.9818969866651102,0.9820602561777925,1
+LinearSVC (TF-IDF),1557,334,0.9671,0.9658,0.9671,2
+BiLSTM,1557,334,0.8084,0.8066,0.8095,3
