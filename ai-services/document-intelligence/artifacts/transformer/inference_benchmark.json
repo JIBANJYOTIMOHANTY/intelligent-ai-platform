@@ -1,0 +1,43 @@
+{
+    "mps": {
+        "device": "mps",
+        "model_loading_time_seconds": 1.4856383330188692,
+        "single_prediction": {
+            "runs": 30,
+            "mean_latency_ms": 15.055209664084638,
+            "median_latency_ms": 15.100582997547463,
+            "p95_latency_ms": 16.10516698565334,
+            "throughput_articles_per_second": 66.22260876698691
+        },
+        "batch_predictions": {
+            "1": {
+                "runs": 30,
+                "mean_latency_ms": 14.72398333523112,
+                "median_latency_ms": 14.715770987095311,
+                "p95_latency_ms": 15.340166981332004,
+                "throughput_articles_per_second": 67.95430568177021
+            },
+            "8": {
+                "runs": 30,
+                "mean_latency_ms": 91.6721694986336,
+                "median_latency_ms": 91.67220850940794,
+                "p95_latency_ms": 92.60608302429318,
+                "throughput_articles_per_second": 87.26745139099592
+            },
+            "16": {
+                "runs": 30,
+                "mean_latency_ms": 180.7570431594892,
+                "median_latency_ms": 180.1411045016721,
+                "p95_latency_ms": 185.63504196936265,
+                "throughput_articles_per_second": 88.8192622347971
+            },
+            "24": {
+                "runs": 30,
+                "mean_latency_ms": 271.4692208566703,
+                "median_latency_ms": 269.7696255054325,
+                "p95_latency_ms": 283.8752089883201,
+                "throughput_articles_per_second": 88.96479711173673
+            }
+        }
+    }
+}
