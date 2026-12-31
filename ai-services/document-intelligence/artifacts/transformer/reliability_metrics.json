@@ -1,0 +1,62 @@
+{
+    "model": "DistilBERT",
+    "dataset": "BBC News",
+    "split": "validation",
+    "validation_samples": 334,
+    "temperature": 0.9979,
+    "number_of_bins": 10,
+    "ece_before": 0.005596325069130524,
+    "ece_after": 0.0057265080377727085,
+    "reliability_bins_before": [
+        {
+            "bin_lower": 0.5,
+            "bin_upper": 0.6000000000000001,
+            "sample_count": 1,
+            "average_confidence": 0.5749025940895081,
+            "accuracy": 1.0,
+            "confidence_gap": 0.42509740591049194
+        },
+        {
+            "bin_lower": 0.8,
+            "bin_upper": 0.9,
+            "sample_count": 3,
+            "average_confidence": 0.8768581748008728,
+            "accuracy": 1.0,
+            "confidence_gap": 0.1231418251991272
+        },
+        {
+            "bin_lower": 0.9,
+            "bin_upper": 1.0,
+            "sample_count": 330,
+            "average_confidence": 0.9881049990653992,
+            "accuracy": 0.9848484848484849,
+            "confidence_gap": 0.003256514216914308
+        }
+    ],
+    "reliability_bins_after": [
+        {
+            "bin_lower": 0.5,
+            "bin_upper": 0.6000000000000001,
+            "sample_count": 1,
+            "average_confidence": 0.5751822590827942,
+            "accuracy": 1.0,
+            "confidence_gap": 0.4248177409172058
+        },
+        {
+            "bin_lower": 0.8,
+            "bin_upper": 0.9,
+            "sample_count": 3,
+            "average_confidence": 0.8775085806846619,
+            "accuracy": 1.0,
+            "confidence_gap": 0.12249141931533813
+        },
+        {
+            "bin_lower": 0.9,
+            "bin_upper": 1.0,
+            "sample_count": 330,
+            "average_confidence": 0.9882435202598572,
+            "accuracy": 0.9848484848484849,
+            "confidence_gap": 0.003395035411372316
+        }
+    ]
+}

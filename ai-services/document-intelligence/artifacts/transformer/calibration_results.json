@@ -1,0 +1,20 @@
+{
+    "model": "distilbert-base-uncased",
+    "calibration_method": "temperature_scaling",
+    "calibration_dataset": "validation",
+    "validation_samples": 334,
+    "temperature": 0.997860848903656,
+    "num_bins": 10,
+    "before_calibration": {
+        "accuracy": 0.9850299401197605,
+        "average_confidence": 0.9858686923980713,
+        "ece": 0.005596310831606388,
+        "negative_log_likelihood": 0.08325093239545822
+    },
+    "after_calibration": {
+        "accuracy": 0.9850299401197605,
+        "average_confidence": 0.9860149025917053,
+        "ece": 0.0057289013639092445,
+        "negative_log_likelihood": 0.08324833959341049
+    }
+}
