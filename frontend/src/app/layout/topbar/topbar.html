@@ -1,1 +1,24 @@
-<p>topbar works!</p>
+
+<header class="flex min-h-20 items-center justify-between border-b border-slate-200 bg-white px-8">
+
+  <!-- Page information -->
+  <div>
+    <h2 class="text-xl font-bold tracking-tight text-slate-900">
+      {{ title() }}
+    </h2>
+
+    <p class="mt-1 text-sm text-slate-500">
+      {{ description() }}
+    </p>
+  </div>
+
+  <!-- Service status -->
+  <div class="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2">
+    <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+
+    <span class="text-xs font-semibold text-emerald-700">
+      UI Ready
+    </span>
+  </div>
+
+</header>

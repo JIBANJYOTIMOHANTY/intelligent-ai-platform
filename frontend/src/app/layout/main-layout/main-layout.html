@@ -1,1 +1,19 @@
-<p>main-layout works!</p>
+<div class="flex min-h-screen bg-slate-50">
+
+  <!-- Sidebar -->
+  <app-sidebar />
+
+  <!-- Main application area -->
+  <div class="flex min-w-0 flex-1 flex-col">
+
+    <!-- Topbar -->
+    <app-topbar />
+
+    <!-- Feature page -->
+    <main class="flex-1 overflow-y-auto p-8">
+      <router-outlet />
+    </main>
+
+  </div>
+
+</div>
