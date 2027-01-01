@@ -1,1 +1,170 @@
-<p>model-information works!</p>
+<div class="space-y-6">
+
+  <!-- Page Header -->
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-900">
+      Model Information
+    </h1>
+    <p class="mt-1 text-sm text-slate-500">
+      Explore model architectures, evaluation metrics, and capabilities.
+    </p>
+  </div>
+
+  <!-- Evaluation Notice -->
+  <div class="rounded-lg border border-blue-200 bg-blue-50 px-4 py-3">
+    <p class="text-sm text-blue-800">
+      <span class="font-semibold">Evaluation metrics:</span>
+      The performance figures below are from offline test-set evaluation,
+      not live production monitoring.
+    </p>
+  </div>
+
+  <!-- Model Cards -->
+  <div class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+
+    @for (model of models; track model.id) {
+      <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <!-- Model Heading -->
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+              {{ model.type }}
+            </span>
+
+            <h2 class="mt-2 text-xl font-semibold text-slate-900">
+              {{ model.name }}
+            </h2>
+
+            <p class="mt-2 text-sm leading-6 text-slate-500">
+              {{ model.description }}
+            </p>
+          </div>
+
+          <span class="rounded-full bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+            Evaluated
+          </span>
+        </div>
+
+        <!-- Performance Highlights -->
+        <div class="mt-6 grid grid-cols-2 gap-4">
+          <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Test Accuracy</p>
+            <p class="mt-2 text-2xl font-semibold text-indigo-600">
+              {{ model.accuracy }}
+            </p>
+          </div>
+
+          <div class="rounded-lg bg-slate-50 p-4">
+            <p class="text-xs text-slate-500">Macro F1-score</p>
+            <p class="mt-2 text-2xl font-semibold text-slate-900">
+              {{ model.macroF1 }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Evaluation Metrics -->
+        <div class="mt-6">
+          <h3 class="mb-3 text-sm font-semibold text-slate-800">
+            Evaluation Metrics
+          </h3>
+
+          <div class="divide-y divide-slate-100">
+            @for (metric of model.metrics; track metric.label) {
+              <div class="flex items-center justify-between py-3">
+                <span class="text-sm text-slate-500">
+                  {{ metric.label }}
+                </span>
+
+                <span class="text-sm font-semibold text-slate-800">
+                  {{ metric.value }}
+                </span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Model Strengths -->
+        <div class="mt-6">
+          <h3 class="mb-3 text-sm font-semibold text-slate-800">
+            Key Characteristics
+          </h3>
+
+          <ul class="space-y-2">
+            @for (strength of model.strengths; track strength) {
+              <li class="flex items-start gap-2 text-sm text-slate-600">
+                <span class="mt-0.5 text-green-600">✓</span>
+                {{ strength }}
+              </li>
+            }
+          </ul>
+        </div>
+
+      </section>
+    }
+
+  </div>
+
+  <!-- Supported Categories -->
+  <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <h2 class="text-base font-semibold text-slate-900">
+      Supported Categories
+    </h2>
+
+    <p class="mt-1 text-sm text-slate-500">
+      Both models classify documents into these five categories.
+    </p>
+
+    <div class="mt-5 flex flex-wrap gap-3">
+      @for (category of categories; track category) {
+        <span class="rounded-full bg-indigo-50 px-4 py-2 text-sm font-medium capitalize text-indigo-700">
+          {{ category === 'tech' ? 'Technology' : category }}
+        </span>
+      }
+    </div>
+  </section>
+
+  <!-- Model Comparison -->
+  <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="mb-5">
+      <h2 class="text-base font-semibold text-slate-900">
+        Model Comparison
+      </h2>
+
+      <p class="mt-1 text-sm text-slate-500">
+        Compare the capabilities and characteristics of both models.
+      </p>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[600px] text-left text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <th class="px-4 py-3">Feature</th>
+            <th class="px-4 py-3">DistilBERT</th>
+            <th class="px-4 py-3">LinearSVC</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (comparison of modelComparison; track comparison.label) {
+            <tr class="border-b border-slate-100 last:border-0">
+              <td class="px-4 py-4 font-medium text-slate-700">
+                {{ comparison.label }}
+              </td>
+
+              <td class="px-4 py-4 text-slate-600">
+                {{ comparison.distilbert }}
+              </td>
+
+              <td class="px-4 py-4 text-slate-600">
+                {{ comparison.linearSVC }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
