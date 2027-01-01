@@ -1,1 +1,172 @@
-<p>batch-classification works!</p>
+<div class="space-y-6">
+
+  <!-- Page heading -->
+  <div>
+    <h1 class="text-2xl font-semibold text-slate-900">
+      Batch Classification
+    </h1>
+    <p class="mt-1 text-sm text-slate-500">
+      Classify multiple documents in a single request.
+    </p>
+  </div>
+
+  <!-- Configuration -->
+  <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900">
+          Classification Settings
+        </h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Select the model to use for all documents.
+        </p>
+      </div>
+
+      <span class="text-sm text-slate-500">
+        {{ documents().length }} / {{ maxDocuments }} documents
+      </span>
+    </div>
+
+    <div class="max-w-sm">
+      <label for="model" class="mb-2 block text-sm font-medium text-slate-700">
+        Classification Model
+      </label>
+
+      <select id="model" [(ngModel)]="selectedModel"
+        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+        <option value="distilbert">DistilBERT</option>
+        <option value="linear-svc">LinearSVC</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- Documents -->
+  <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900">
+          Input Documents
+        </h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Each document must contain at least 10 characters.
+        </p>
+      </div>
+
+      <button type="button" (click)="addDocument()" [disabled]="documents().length >= maxDocuments"
+        class="rounded-lg border border-indigo-200 px-3 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-40">
+        + Add Document
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      @for (document of documents(); track $index) {
+      <div class="rounded-lg border border-slate-200 p-4">
+        <div class="mb-3 flex items-center justify-between">
+          <label [for]="'document-' + $index" class="text-sm font-medium text-slate-700">
+            Document {{ $index + 1 }}
+          </label>
+
+          <button type="button" (click)="removeDocument($index)" [disabled]="documents().length <= 1"
+            class="text-sm text-red-500 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-30">
+            Remove
+          </button>
+        </div>
+
+        <textarea [id]="'document-' + $index" [ngModel]="document" (ngModelChange)="updateDocument($index, $event)"
+          [name]="'document-' + $index" rows="4" placeholder="Paste or type your document text here..."
+          class="w-full resize-y rounded-lg border border-slate-300 px-3 py-3 text-sm leading-6 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"></textarea>
+
+        <div class="mt-2 flex items-center justify-between">
+          <p class="text-xs text-slate-400">
+            {{ document.length }} characters
+          </p>
+
+          @if (document.trim().length > 0 && document.trim().length < minCharacters) { <p class="text-xs text-red-600">
+            Minimum 10 characters required
+            </p>
+            }
+        </div>
+      </div>
+      }
+    </div>
+
+    @if (errorMessage()) {
+    <div class="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+      {{ errorMessage() }}
+    </div>
+    }
+
+    <div class="mt-6 flex justify-end">
+      <button type="button" (click)="classifyBatch()" [disabled]="!canClassify"
+        class="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+        @if (isLoading()) {
+        Classifying...
+        } @else {
+        Classify Documents
+        }
+      </button>
+    </div>
+  </section>
+
+  <!-- Results -->
+  @if (result(); as batchResult) {
+  <section class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-base font-semibold text-slate-900">
+          Classification Results
+        </h2>
+        <p class="mt-1 text-sm text-slate-500">
+          Mock results — not actual model inference.
+        </p>
+      </div>
+
+      <span class="rounded-full bg-green-50 px-3 py-1 text-sm font-medium text-green-700">
+        {{ batchResult.successfulDocuments }} / {{ batchResult.totalDocuments }} successful
+      </span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead>
+          <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+            <th class="px-4 py-3">Document</th>
+            <th class="px-4 py-3">Predicted Category</th>
+            <th class="px-4 py-3">Confidence</th>
+            <th class="px-4 py-3">Model</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (prediction of batchResult.predictions; track $index) {
+          <tr class="border-b border-slate-100 last:border-0">
+            <td class="px-4 py-4 font-medium text-slate-700">
+              Document {{ $index + 1 }}
+            </td>
+
+            <td class="px-4 py-4">
+              <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium capitalize text-indigo-700">
+                {{ prediction.predictedCategory }}
+              </span>
+            </td>
+
+            <td class="px-4 py-4 text-slate-600">
+              @if (prediction.confidence !== null) {
+              {{ formatPercentage(prediction.confidence) }}
+              } @else {
+              <span class="text-slate-400">Not available</span>
+              }
+            </td>
+
+            <td class="px-4 py-4 text-slate-600">
+              {{ prediction.model === 'distilbert' ? 'DistilBERT' : 'LinearSVC' }}
+            </td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  }
+
+</div>

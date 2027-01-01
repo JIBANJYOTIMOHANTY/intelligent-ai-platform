@@ -18,3 +18,14 @@ export interface ClassificationResponse {
   probabilities: Partial<Record<DocumentCategory, number>> | null;
   model: ClassificationModel;
 }
+
+export interface BatchClassificationRequest {
+  texts: string[];
+  model: ClassificationModel;
+}
+
+export interface BatchClassificationResponse {
+  predictions: ClassificationResponse[];
+  totalDocuments: number;
+  successfulDocuments: number;
+}
