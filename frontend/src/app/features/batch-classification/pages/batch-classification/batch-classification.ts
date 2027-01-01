@@ -5,6 +5,7 @@ import { BatchClassificationService } from '../../../../core/services/batch-clas
 import {
   BatchClassificationResponse,
   ClassificationModel,
+  DocumentCategory
 } from '../../../../core/models/classification.model';
 
 @Component({
@@ -25,6 +26,22 @@ export class BatchClassification {
   protected readonly isLoading = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly result = signal<BatchClassificationResponse | null>(null);
+
+  protected readonly categoryCounts = computed(() => {
+    const counts: Record<DocumentCategory, number> = {
+      business: 0,
+      entertainment: 0,
+      politics: 0,
+      sport: 0,
+      tech: 0,
+    };
+
+    this.result()?.predictions.forEach((prediction) => {
+      counts[prediction.predictedCategory]++;
+    });
+
+    return counts;
+  });
 
   protected readonly maxDocuments = 20;
   protected readonly minCharacters = 10;
