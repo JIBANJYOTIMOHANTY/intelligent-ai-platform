@@ -1,13 +1,15 @@
-
-<aside class="flex h-full w-64 flex-col border-r border-slate-200 bg-white">
-
+<aside [class]="
+    variant() === 'mobile'
+      ? 'flex h-full w-full flex-col bg-white'
+      : ' hidden h-full w-20 shrink-0 flex-col border-r border-slate-200 bg-white md:flex lg:w-64'
+  ">
   <!-- Application branding -->
   <div class="flex h-20 items-center gap-3 border-b border-slate-100 px-6">
-    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
+    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
       <span class="material-symbols-rounded">document_scanner</span>
     </div>
 
-    <div>
+    <div [class]="variant() === 'mobile' ? 'block' : 'hidden lg:block'">
       <h1 class="text-base font-bold tracking-tight text-slate-900">
         DocuMind
       </h1>
@@ -18,43 +20,41 @@
   </div>
 
   <!-- Navigation -->
-  <nav class="flex-1 space-y-1 px-4 py-6">
-    <p class="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+  <nav class="flex-1 space-y-1 overflow-y-auto px-4 py-6">
+    <p class="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400"
+      [class]="variant() === 'mobile' ? 'lg:text-xs' : 'justify-start hidden lg:block'">
       Workspace
     </p>
 
     @for (item of navigationItems; track item.route) {
-      <a
-        [routerLink]="item.route"
-        routerLinkActive="bg-indigo-50 text-indigo-700"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="group flex items-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
-      >
-        <span class="material-symbols-rounded text-xl">
-          {{ item.icon }}
-        </span>
-
-        <span>{{ item.label }}</span>
-      </a>
+    <a [routerLink]="item.route" routerLinkActive="bg-indigo-50 text-indigo-700"
+      [routerLinkActiveOptions]="{ exact: true }"
+      [class]="variant() === 'mobile'
+    ? 'group flex items-center justify-start gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900'
+    : 'group flex items-center justify-center gap-3 rounded-lg px-3 py-3 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900 lg:justify-start'">
+      <span class="material-symbols-rounded text-xl">
+        {{ item.icon }}
+      </span>
+      <span [class]="variant() === 'mobile' ? 'inline' : 'hidden lg:inline'">
+        {{ item.label }}
+      </span>
+    </a>
     }
   </nav>
 
   <!-- Footer -->
   <div class="border-t border-slate-100 p-4">
     <div class="flex items-center gap-3 rounded-lg bg-slate-50 p-3">
-      <div class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-100 text-indigo-700">
+      <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700">
         <span class="material-symbols-rounded">person</span>
       </div>
 
-      <div class="min-w-0">
+      <div [class]="variant() === 'mobile' ? 'min-w-0' : 'hidden min-w-0 lg:block'">
         <p class="truncate text-sm font-semibold text-slate-800">
           Document Intelligence
         </p>
-        <p class="text-xs text-slate-500">
-          AI Workspace
-        </p>
+        <p class="text-xs text-slate-500">AI Workspace</p>
       </div>
     </div>
   </div>
-
 </aside>

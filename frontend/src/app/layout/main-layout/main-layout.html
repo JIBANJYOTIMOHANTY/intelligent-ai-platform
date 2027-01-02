@@ -1,16 +1,35 @@
 <div class="flex min-h-screen bg-slate-50">
 
-  <!-- Sidebar -->
+  <!-- Desktop Sidebar -->
   <app-sidebar />
 
-  <!-- Main application area -->
+  <!-- Mobile Navigation Overlay -->
+  @if (isMobileMenuOpen()) {
+  <div class="fixed inset-0 z-40 bg-slate-900/50 md:hidden" (click)="closeMobileMenu()"></div>
+
+  <!-- Mobile Sidebar Drawer -->
+  <aside class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-white shadow-xl md:hidden">
+    <div class="flex h-16 items-center justify-between border-b border-slate-100 px-5">
+      <span class="text-base font-bold text-slate-900">DocuMind</span>
+
+      <button type="button" (click)="closeMobileMenu()" aria-label="Close navigation"
+        class="rounded-lg p-2 text-slate-500 hover:bg-slate-100">
+        <span class="material-symbols-rounded">close</span>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto">
+      <app-sidebar variant="mobile" />
+    </div>
+  </aside>
+  }
+
+  <!-- Main Application Area -->
   <div class="flex min-w-0 flex-1 flex-col">
 
-    <!-- Topbar -->
-    <app-topbar />
+    <app-topbar [isMobileMenuOpen]="isMobileMenuOpen()" (menuToggle)="toggleMobileMenu()" />
 
-    <!-- Feature page -->
-    <main class="flex-1 overflow-y-auto p-8">
+    <main class="min-w-0 flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
       <router-outlet />
     </main>
 

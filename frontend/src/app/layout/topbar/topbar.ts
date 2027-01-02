@@ -1,5 +1,5 @@
 
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
@@ -16,6 +16,9 @@ interface PageInfo {
   styleUrl: './topbar.scss',
 })
 export class TopbarComponent {
+  readonly menuToggle = output<void>();
+  readonly isMobileMenuOpen = input(false);
+
   private readonly router = inject(Router);
 
   private readonly pageInfo = toSignal(
