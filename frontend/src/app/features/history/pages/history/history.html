@@ -43,7 +43,7 @@
   <div class="overflow-hidden rounded-xl border border-gray-200 bg-white">
     <div class="flex items-center justify-between border-b border-gray-200 px-6 py-4">
       <div
-        class="flex flex-col gap-4 border-b border-gray-200 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
+        class="flex flex-col gap-4 border-b border-gray-200 px-2 py-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 class="font-semibold text-gray-900">Recent predictions</h2>
           <p class="mt-1 text-xs text-gray-500">
@@ -51,18 +51,45 @@
           </p>
         </div>
 
-        <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <!-- Search -->
           <div class="relative">
             <span
               class="material-symbols-rounded pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-gray-400">
               search
             </span>
 
-            <input type="text" placeholder="Search documents, categories, models..." [value]="searchTerm()"
-              (input)="onSearchChange($event)"
-              class="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:w-72" />
+            <input type="text" placeholder="Search history..." [value]="searchTerm()" (input)="onSearchChange($event)"
+              class="w-full rounded-lg border border-gray-300 py-2 pl-10 pr-3 text-sm outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 sm:w-56" />
           </div>
 
+          <!-- Category Filter -->
+          <select [value]="selectedCategory()" (change)="onCategoryChange($event)"
+            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+            <option value="all">All Categories</option>
+            <option value="business">Business</option>
+            <option value="entertainment">Entertainment</option>
+            <option value="politics">Politics</option>
+            <option value="sport">Sport</option>
+            <option value="tech">Tech</option>
+          </select>
+
+          <!-- Model Filter -->
+          <select [value]="selectedModel()" (change)="onModelChange($event)"
+            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+            <option value="all">All Models</option>
+            <option value="distilbert">DistilBERT</option>
+            <option value="linear-svc">LinearSVC</option>
+          </select>
+
+          <!-- Sort Order -->
+          <select [value]="sortOrder()" (change)="onSortChange($event)"
+            class="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+            <option value="latest">Latest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+
+          <!-- Refresh -->
           <button type="button" (click)="loadHistory()"
             class="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
             <span class="material-symbols-rounded text-lg">refresh</span>
