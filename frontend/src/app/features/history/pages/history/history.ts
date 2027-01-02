@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+
+import { Component, computed, inject, signal } from '@angular/core';
 import { HistoryService } from '../../../../core/services/history.service';
 import { ClassificationHistory } from '../../../../core/models/history.model';
 
@@ -14,6 +15,27 @@ export class History {
   readonly history = signal<ClassificationHistory[]>([]);
   readonly isLoading = signal(true);
   readonly errorMessage = signal<string | null>(null);
+
+  readonly searchTerm = signal('');
+
+  readonly filteredHistory = computed(() => {
+    const query = this.searchTerm().trim().toLowerCase();
+
+    if (!query) {
+      return this.history();
+    }
+
+    return this.history().filter((record) => {
+      const modelName =
+        record.model === 'distilbert' ? 'distilbert' : 'linearsvc';
+
+      return (
+        record.documentPreview.toLowerCase().includes(query) ||
+        record.predictedCategory.toLowerCase().includes(query) ||
+        modelName.includes(query)
+      );
+    });
+  });
 
   constructor() {
     this.loadHistory();
@@ -33,6 +55,11 @@ export class History {
         this.isLoading.set(false);
       },
     });
+  }
+
+  onSearchChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchTerm.set(input.value);
   }
 
   formatPercentage(value: number | null): string {
