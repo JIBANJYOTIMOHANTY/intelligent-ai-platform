@@ -6,7 +6,7 @@
       DOCUMENT INTELLIGENCE PLATFORM
     </p>
 
-    <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+    <h1 class="mt-2 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
       Welcome to your AI workspace
     </h1>
 
@@ -16,7 +16,7 @@
   </section>
 
   <!-- Overview cards -->
-  <section class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+  <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
 
     <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
       <div class="flex items-center justify-between">
@@ -45,7 +45,7 @@
       </div>
 
       <p class="mt-4 text-3xl font-bold text-slate-900">{{batchRequestLimit}}</p>
-      <p class="mt-1 text-xs text-slate-500">Documents per API request</p>
+      <p class="mt-1 text-xs text-slate-500">Maximum documents per batch</p>
     </div>
 
   </section>
@@ -56,7 +56,7 @@
       <div>
         <h2 class="text-lg font-bold text-slate-900">AI Models</h2>
         <p class="mt-1 text-sm text-slate-500">
-          Current model evaluation results
+          Model performance based on offline test evaluation
         </p>
       </div>
 
@@ -65,7 +65,7 @@
       </a>
     </div>
 
-    <div class="grid grid-cols-1 gap-5 xl:grid-cols-2">
+    <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
       @for (model of models; track model.name) {
       <article class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 
@@ -84,7 +84,7 @@
           </div>
 
           <span class="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600">
-            Evaluated
+            Offline Evaluated
           </span>
         </div>
 
@@ -93,7 +93,7 @@
         </p>
 
         <div class="mt-5 border-t border-slate-100 pt-4">
-          <p class="text-xs text-slate-500">Test Accuracy</p>
+          <p class="text-xs text-slate-500">Offline Test Accuracy</p>
           <p class="mt-1 text-2xl font-bold text-slate-900">
             {{ model.accuracy }}
           </p>
@@ -112,7 +112,7 @@
       Documents can be classified into the following categories.
     </p>
 
-    <div class="mt-5 flex flex-wrap gap-3">
+    <div class="mt-5 flex flex-wrap gap-2 sm:gap-3">
       @for (category of categories; track category) {
       <span class="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-700">
         {{ category }}
@@ -131,14 +131,14 @@
         </p>
       </div>
 
-      <div class="flex flex-wrap gap-3">
+      <div class="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
         <a routerLink="/classification"
-          class="rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-50">
+          class="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-indigo-700 transition-colors hover:bg-indigo-50 sm:w-auto">
           Classify Document
         </a>
 
         <a routerLink="/batch-classification"
-          class="rounded-lg border border-indigo-300 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500">
+          class="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-indigo-300 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 sm:w-auto">
           Batch Classification
         </a>
       </div>
